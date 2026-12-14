@@ -26,7 +26,7 @@ export function postForm(form) {
     if (!Number.isFinite(unlockAt)) return setMsg(msg, "Pick an unlock date.", true);
     const btn = form.querySelector("button[type=submit]");
     btn.disabled = true;
-    setMsg(msg, "Posting on the fork...");
+    setMsg(msg, "Posting on the fork…");
     try {
       const r = await api("/api/bonds", { token, eth, pledgePct: Number(form.elements.pledgePct.value), unlockAt });
       const b = r.bond;

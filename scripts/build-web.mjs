@@ -23,7 +23,7 @@ function render(html, launched) {
     ? html.replace(/<!--pre-->[\s\S]*?<!--\/pre-->/g, "").replace(/<!--\/?launched-->/g, "")
     : html.replace(/<!--launched-->[\s\S]*?<!--\/launched-->/g, "").replace(/<!--\/?pre-->/g, "");
   return html
-    .replaceAll("{{v}}", version)
+    .replaceAll("{{v}}", version + (launched ? "-l" : "")) // distinct URLs: a cached pre-launch bundle never serves the launched page
     .replaceAll("{{x_url}}", `https://x.com/${brand.x}`)
     .replaceAll("{{gh_url}}", brand.github)
     .replaceAll("{{tagline}}", brand.tagline);
@@ -36,12 +36,14 @@ function check(file, html, launched) {
   if (!launched && /\$ARRHON|ARRHON<\/|ticker">ARRHON/.test(html)) throw new Error(`${file}: ticker leaked into the pre-launch build`);
 }
 
-for (const [out, launched] of [["web", false], ["web-launched", true]]) {
+// build into <dir>.next, then swap, so a running server never serves a half-built or deleted site
+for (const [dest, launched] of [["web", false], ["web-launched", true]]) {
+  const out = dest + ".next";
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(path.join(out, "assets"), { recursive: true });
   for (const f of fs.readdirSync(SRC).filter((f) => f.endsWith(".html"))) {
     const html = render(fs.readFileSync(path.join(SRC, f), "utf8"), launched);
-    check(`${out}/${f}`, html, launched);
+    check(`${dest}/${f}`, html, launched);
     fs.writeFileSync(path.join(out, f), html);
   }
   for (const dir of ["fonts", "art"]) if (fs.existsSync(path.join(SRC, dir))) fs.cpSync(path.join(SRC, dir), path.join(out, dir), { recursive: true });
@@ -53,5 +55,9 @@ for (const [out, launched] of [["web", false], ["web-launched", true]]) {
     chunkNames: "c-[name]-[hash]", entryNames: "[name]", legalComments: "none", logLevel: "warning",
     define: { __LAUNCHED__: String(launched) },
   });
+  fs.rmSync(dest + ".old", { recursive: true, force: true });
+  if (fs.existsSync(dest)) fs.renameSync(dest, dest + ".old");
+  fs.renameSync(out, dest);
+  fs.rmSync(dest + ".old", { recursive: true, force: true });
 }
 console.log(`built web/ and web-launched/ (${version})`);

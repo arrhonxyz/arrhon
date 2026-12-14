@@ -25,11 +25,12 @@ export async function research() {
   for (let i = 0; i < 20; i++) {
     try {
       const r = await api("/api/research");
+      if (r.pctSold1h === null || r.pctSold1h === undefined) throw new Error("no sample yet");
       pct.forEach((el) => { el.textContent = ""; el.append(String(r.pctSold1h), Object.assign(document.createElement("small"), { textContent: "%" })); });
       meta.forEach((el) => (el.textContent = `${r.devsWithBag} dev wallets, ${r.launchesScanned} launches, computed ${utc(r.computedAt)}`));
       return r;
     } catch {
-      meta.forEach((el) => (el.textContent = "computing from Pons and Robinhood Chain..."));
+      meta.forEach((el) => (el.textContent = "computing from Pons and Robinhood Chain…"));
       await new Promise((t) => setTimeout(t, 6000));
     }
   }

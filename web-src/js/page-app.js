@@ -6,7 +6,7 @@ import { demo } from "./lib/demo.js";
 boot();
 demo($("[data-demo]"));
 
-const fmtSecs = (s) => (s < 120 ? `${s} seconds` : `${Math.round(s / 60)} minutes`);
+const fmtSecs = (s) => (s === null || s === undefined ? "no sale in the sample" : s < 120 ? `${s} seconds` : `${Math.round(s / 60)} minutes`);
 research().then((r) => {
   const kv = $("[data-research-kv]");
   if (!r || !kv) return;

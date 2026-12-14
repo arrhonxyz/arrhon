@@ -37,7 +37,7 @@ export function h(tag, attrs = {}, ...children) {
 }
 
 export const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-export const short = (a) => (a ? `${a.slice(0, 6)}...${a.slice(-4)}` : "");
+export const short = (a) => (a ? `${a.slice(0, 6)}…${a.slice(-4)}` : "");
 
 export function fmtAmount(v, digits = 4) {
   const n = Number(v);

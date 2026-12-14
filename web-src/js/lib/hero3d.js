@@ -175,7 +175,6 @@ export function mountHero(host) {
       vel.set([(Math.random() - 0.5) * 2.2, Math.random() * 1.6, (Math.random() - 0.2) * 1.4], i * 3);
     }
     sparkGeo.attributes.position.needsUpdate = true;
-    host.closest("section")?.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
   });
 
   const ease = (t) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);

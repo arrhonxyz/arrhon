@@ -25,5 +25,11 @@ function lazyHero(force = false) {
   import("./lib/hero3d.js").then((m) => m.mountHero(host)).catch(() => { /* the still stays */ });
 }
 if (new URLSearchParams(location.search).has("still")) lazyHero(true);
-else if ("requestIdleCallback" in window) addEventListener("load", () => requestIdleCallback(() => lazyHero(), { timeout: 2500 }));
-else addEventListener("load", () => setTimeout(() => lazyHero(), 1200));
+else if (wantsGL()) {
+  // the rendered still is already on screen; WebGL takes over on the first sign of a person (or after a quiet spell)
+  let started = false;
+  const go = () => { if (started) return; started = true; EVENTS.forEach((e) => removeEventListener(e, go)); lazyHero(); };
+  const EVENTS = ["pointermove", "pointerdown", "wheel", "keydown", "scroll"];
+  EVENTS.forEach((e) => addEventListener(e, go, { passive: true }));
+  addEventListener("load", () => setTimeout(() => ("requestIdleCallback" in window ? requestIdleCallback(go) : go()), 6000));
+}

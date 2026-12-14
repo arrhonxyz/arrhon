@@ -16,7 +16,7 @@ export function demo(root) {
   const idle = (btn, enabled) => { btn.disabled = !enabled; if (btn.dataset.label) btn.textContent = btn.dataset.label; };
 
   async function loadCoins() {
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; ; i++) {
       try {
         coins = (await api("/api/demo-coins")).coins;
         if (!coins.length) throw new Error("no recent coin with a dev bag right now");
@@ -24,9 +24,9 @@ export function demo(root) {
         btnPost.disabled = false;
         return;
       } catch (e) {
-        sel.replaceChildren(h("option", {}, e.status === 503 ? "The fork is booting..." : "No coin available"));
+        sel.replaceChildren(h("option", {}, e.status === 503 ? "The fork is booting…" : "No coin available"));
         if (e.status !== 503) { setMsg(msg, e.message, true); return; }
-        await new Promise((r) => setTimeout(r, 4000));
+        await new Promise((r) => setTimeout(r, Math.min(15_000, 4000 + i * 1000)));
       }
     }
   }
@@ -34,8 +34,9 @@ export function demo(root) {
   btnPost.addEventListener("click", async () => {
     const c = coins[Number(sel.value)];
     if (!c) return;
+    root.querySelectorAll(".step").forEach((s) => s.classList.remove("done", "burnt"));
     busy(btnPost, "Posting");
-    setMsg(msg, `Posting as ${short(c.dev)}, the real deployer of ${c.symbol}, on the fork...`);
+    setMsg(msg, `Posting as ${short(c.dev)}, the real deployer of ${c.symbol}, on the fork…`);
     try {
       const unlockAt = Math.floor(Date.now() / 1000) + 3 * 86400;
       const r = await api("/api/bonds", { token: c.token, eth: "0.5", pledgePct: 100, unlockAt });
@@ -88,13 +89,12 @@ export function demo(root) {
       step(3, "burnt");
       t("check", `balanceOf(dev) ${fmtAmount(tr.balanceCheck.devBalance)} < pledge ${fmtAmount(tr.balanceCheck.pledge)}`, true);
       t("buy", `${tr.buy.ethSpent} ETH on the ${tr.buy.route}, min-out ${fmtAmount(tr.buy.minBurned)}`);
-      t("burn", `${fmtAmount(tr.burn.tokensBurned)} ${bond.symbol} to 0x...dEaD (dead held ${fmtAmount(tr.burn.deadBefore)}, now ${fmtAmount(tr.burn.deadAfter)})`, true);
+      t("burn", `${fmtAmount(tr.burn.tokensBurned)} ${bond.symbol} to 0x…dEaD (dead held ${fmtAmount(tr.burn.deadBefore)}, now ${fmtAmount(tr.burn.deadAfter)})`, true);
       t("tx", `${short(tr.tx)} block ${tr.block}, gas ${tr.gasUsed.toLocaleString("en-US")}`);
       setMsg(msg, `Slashed. The bond bought ${bond.symbol} and burned it. Pick another coin to run it again.`);
       idle(btnSlash, false);
       document.dispatchEvent(new CustomEvent("arrhon:slash", { detail: tr }));
       btnPost.disabled = false;
-      root.querySelectorAll(".step").forEach((s) => s.classList.remove("done", "burnt"));
     } catch (e) {
       setMsg(msg, explain(e), true);
       idle(btnSlash, true);

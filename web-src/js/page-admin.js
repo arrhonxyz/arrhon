@@ -7,6 +7,7 @@ const login = $("[data-login]"), cfg = $("[data-config]"), msg = $("[data-msg]")
 function show(s) {
   login.hidden = s.loggedIn || !s.configured;
   cfg.hidden = !s.loggedIn;
+  if (!s.loggedIn) cfg.reset();
   if (!s.configured) setMsg(msg, "Admin is not configured on this server: run node scripts/admin-hash.mjs, then restart.", true);
   if (s.loggedIn && s.config) {
     for (const k of ["ca", "buyUrl", "x", "github"]) cfg.elements[k].value = s.config[k] || "";

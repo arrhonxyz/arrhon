@@ -11,7 +11,7 @@
   <section class="band stone hero" aria-labelledby="hero-h">
     <div class="wrap">
       <div class="copy">
-        <p class="eyebrow">Bond · Tripwire · Burn</p>
+        <p class="eyebrow">Bond<span class="sep" aria-hidden="true"></span>Tripwire<span class="sep" aria-hidden="true"></span>Burn</p>
         <h1 id="hero-h">put it on<br>the <em>line</em></h1>
         <div class="rule" aria-hidden="true"></div>
         <p class="lede">The dev locks ETH against their own bag. If the bag moves before the date, anyone can pull the tripwire: the bond buys the coin and burns it.</p>
@@ -23,7 +23,7 @@
         <div class="ca-pill"><span class="label">CA</span><span>Announced at launch</span><button type="button" disabled>Copy</button></div>
         <!--/pre-->
         <!--launched-->
-        <div class="ca-pill"><span class="label">$ARRHON</span><span class="num" data-ca>...</span><button type="button" data-copy-ca>Copy</button></div>
+        <div class="ca-pill"><span class="label">$ARRHON</span><span class="num" data-ca>…</span><button type="button" data-copy-ca>Copy</button></div>
         <!--/launched-->
       </div>
 
@@ -52,7 +52,7 @@
 
       <aside class="live-card" aria-label="Live numbers">
         <div class="row"><span class="label"><span class="pulse" aria-hidden="true"></span>Live block</span><span class="num" data-live-block>reading</span></div>
-        <div class="big" data-hook-pct>...</div>
+        <div class="big" data-hook-pct>…</div>
         <p>of Pons devs who held their coin sold some of it within the first hour of launch.</p>
         <div class="meta" data-hook-meta>reading Pons and Robinhood Chain</div>
       </aside>
@@ -110,7 +110,7 @@
         <ul class="mechanism">
           <li><b>Bond vault</b><span>ETH held by the contract, no withdraw path except release after the date.</span></li>
           <li><b>Tripwire</b><span>anyone can check <code>balanceOf(dev)</code> against the pledge.</span></li>
-          <li><b>Burner</b><span>a slash buys the coin on its Pons curve or pool and sends every token to <code>0x...dEaD</code>.</span></li>
+          <li><b>Burner</b><span>a slash buys the coin on its Pons curve or pool and sends every token to <code>0x…dEaD</code>.</span></li>
         </ul>
         <a class="btn ghost" href="/bonds">See every bond <svg class="arrow" viewBox="0 0 34 8" aria-hidden="true"><path d="M0 4h32M28 .5 32 4l-4 3.5" fill="none" stroke="currentColor"/></svg></a>
       </div>
@@ -126,7 +126,7 @@
       <div class="scroller">
         <table class="table">
           <thead><tr><th>Coin</th><th>ETH at stake</th><th class="hide-s">Pledged</th><th>Unlocks in</th><th>Status</th><th><span class="sr">Action</span></th></tr></thead>
-          <tbody data-rows><tr><td colspan="6" class="dim">Reading the fork...</td></tr></tbody>
+          <tbody data-rows><tr><td colspan="6" class="dim">Reading the fork…</td></tr></tbody>
         </table>
       </div>
       <p class="msg" data-msg role="status"></p>
@@ -149,7 +149,7 @@
           <span class="n">01</span>
           <h3>Post bond</h3>
           <label class="sr" for="demo-coin">Coin</label>
-          <select id="demo-coin" data-coin><option>Loading recent coins...</option></select>
+          <select id="demo-coin" data-coin><option>Loading recent coins…</option></select>
           <p data-step-note>0.5 ETH against the dev's whole bag, unlocking in 3 days.</p>
           <button class="btn" type="button" data-post disabled>Post bond</button>
         </div>
@@ -198,11 +198,11 @@
         <!--/pre-->
         <!--launched-->
         <tr><th scope="row">Ticker</th><td>$ARRHON</td></tr>
-        <tr><th scope="row">Contract</th><td class="num" data-ca>...</td></tr>
+        <tr><th scope="row">Contract</th><td class="num" data-ca>…</td></tr>
         <!--/launched-->
         <tr><th scope="row">Network</th><td>Robinhood Chain, chain id 4663, launched on Pons</td></tr>
         <tr><th scope="row">Reserve fee</th><td>1% of every bond posted <span class="planned">Planned</span></td></tr>
-        <tr><th scope="row">Reserve use</th><td>Market-buys the token and sends it to 0x...dEaD. Callable by anyone, no withdraw function. <span class="planned">Planned</span></td></tr>
+        <tr><th scope="row">Reserve use</th><td>Market-buys the token and sends it to 0x…dEaD. Callable by anyone, no withdraw function. <span class="planned">Planned</span></td></tr>
         <tr><th scope="row">Bond contracts</th><td>Tested on a local fork of Robinhood Chain, not deployed on chain yet. <a href="/verify">See the tests</a></td></tr>
       </table>
     </div>
@@ -217,7 +217,7 @@
         <li><span class="n">01</span><h3>Post</h3><p>The coin's deployer locks ETH and pledges a token amount up to its balance, with an unlock date up to a year out.</p></li>
         <li><span class="n">02</span><h3>Hold</h3><p>Nothing happens while the bag stays put. The board counts down to the date.</p></li>
         <li><span class="n">03</span><h3>Check</h3><p>Anyone presses Check. The contract compares <code class="num">balanceOf(dev)</code> with the pledge. A bond that holds cannot be slashed.</p></li>
-        <li><span class="n">04</span><h3>Release or slash</h3><p>After the date the dev takes the ETH back. If the bag moved first, that ETH bought the coin and the tokens sit at <span class="fork">0x...dEaD</span>.</p></li>
+        <li><span class="n">04</span><h3>Release or slash</h3><p>After the date the dev takes the ETH back. If the bag moved first, that ETH bought the coin and the tokens sit at <span class="fork">0x…dEaD</span>.</p></li>
       </ol>
     </div>
     <svg class="wave to-stone" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V30C260 86 520 90 760 52S1200 6 1440 46V90Z"/></svg>
@@ -257,7 +257,7 @@
         </div>
         <div class="field wide">
           <label for="f-token">Token contract</label>
-          <input id="f-token" name="token" autocomplete="off" spellcheck="false" placeholder="0x... a Pons coin" list="recent-coins" required pattern="0x[0-9a-fA-F]{40}">
+          <input id="f-token" name="token" autocomplete="off" spellcheck="false" placeholder="0x… a Pons coin" list="recent-coins" required pattern="0x[0-9a-fA-F]{40}">
           <datalist id="recent-coins"></datalist>
           <span class="hint" data-token-hint>Any Pons coin whose deployer still holds some of it. Recent ones are suggested.</span>
         </div>

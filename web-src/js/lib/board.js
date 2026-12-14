@@ -2,7 +2,7 @@
 // sent when it would succeed). Used on / (top N) and /bonds (all).
 import { $, api, h, fmtAmount, fmtLeft, short, setMsg, explain } from "./core.js";
 
-export function board(root, { onSlash } = {}) {
+export function board(root, { onSlash, onLoad } = {}) {
   if (!root) return null;
   const rows = $("[data-rows]", root);
   const msg = $("[data-msg]", root);
@@ -15,8 +15,9 @@ export function board(root, { onSlash } = {}) {
     try {
       const r = await api(`/api/bonds/${b.id}/check`, {});
       if (r.sent) {
-        setMsg(msg, `Bond #${b.id} slashed: ${r.trace.buy.ethSpent} ETH bought ${fmtAmount(r.trace.burn.tokensBurned)} ${b.symbol} on the ${r.trace.buy.route}, sent to 0x...dEaD. Tx ${short(r.trace.tx)} on the fork.`);
+        setMsg(msg, `Bond #${b.id} slashed: ${r.trace.buy.ethSpent} ETH bought ${fmtAmount(r.trace.burn.tokensBurned)} ${b.symbol} on the ${r.trace.buy.route}, sent to 0x…dEaD. Tx ${short(r.trace.tx)} on the fork.`);
         onSlash?.(r);
+        document.dispatchEvent(new CustomEvent("arrhon:slash", { detail: r.trace }));
       } else {
         const why = r.reason?.name === "StillHolding" ? `the dev still holds ${fmtAmount(b.devBalance)} of ${fmtAmount(b.pledge)} pledged` : r.reason?.name || "not slashable";
         setMsg(msg, `Bond #${b.id} holds: ${why}. Nothing was sent.`);
@@ -41,15 +42,19 @@ export function board(root, { onSlash } = {}) {
       h("td", {}, btn));
   }
 
+  let retry = null;
   async function load() {
+    clearTimeout(retry);
     try {
       const j = await api("/api/bonds");
+      onLoad?.(j);
       const list = limit ? j.bonds.slice(0, limit) : j.bonds;
       rows.replaceChildren(...(list.length ? list.map(row) : [h("tr", {}, h("td", { colspan: 6, class: "dim" }, "No bonds on the fork yet. Post one."))]));
       if (totals) totals.textContent = `${j.totals.count} bonds, ${j.totals.holding} holding, ${j.totals.slashed} slashed, ${j.totals.released} released. ${j.totals.ethHolding} ETH at stake, ${j.totals.reserveEth} ETH in the reserve.`;
       return j;
     } catch (e) {
-      rows.replaceChildren(h("tr", {}, h("td", { colspan: 6, class: "dim" }, e.status === 503 ? `${e.message}. It boots with npm start; try again in a minute.` : e.message)));
+      rows.replaceChildren(h("tr", {}, h("td", { colspan: 6, class: "dim" }, e.status === 503 ? `${e.message}. Retrying while it boots.` : e.message)));
+      if (e.status === 503 || e.status === 0) retry = setTimeout(load, 8000);
       return null;
     }
   }

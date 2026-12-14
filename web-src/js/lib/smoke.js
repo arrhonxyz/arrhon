@@ -36,9 +36,12 @@ export function smoke(canvas) {
       g.fillRect(p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
     }
   }
-  size();
-  new ResizeObserver(size).observe(canvas);
-  if (reduced()) { draw(0); return; }
+  const still = reduced();
+  // resizing clears the canvas, so the reduced-motion still frame is redrawn after every resize
+  const resize = () => { size(); if (still) draw(0); };
+  resize();
+  new ResizeObserver(resize).observe(canvas);
+  if (still) return;
   new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(canvas);
   const loop = (now) => {
     requestAnimationFrame(loop);
