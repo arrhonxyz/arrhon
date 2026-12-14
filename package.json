@@ -1,0 +1,31 @@
+{
+  "name": "arrhon-site",
+  "version": "0.1.0",
+  "description": "Arrhon: dev bonds for Robinhood Chain coins. Contracts, local fork backend, live Pons research and the website.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node serve.mjs",
+    "build": "node scripts/build-web.mjs",
+    "research": "node scripts/research.mjs",
+    "admin-hash": "node scripts/admin-hash.mjs",
+    "test": "node --test test/server.test.mjs cli/test/cli.test.mjs",
+    "test:forge": "node scripts/forge-test.mjs",
+    "shots": "node scripts/shots.mjs"
+  },
+  "dependencies": {
+    "viem": "^2.21.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/bodoni-moda": "^5.3.1",
+    "@fontsource-variable/hanken-grotesk": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "esbuild": "^0.24.2",
+    "playwright-core": "1.49.1",
+    "three": "^0.170.0"
+  }
+}
