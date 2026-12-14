@@ -1,0 +1,99 @@
+# Arrhon
+
+Dev bonds for Robinhood Chain coins. The dev locks ETH against their own bag. If the bag moves before the unlock date,
+anyone can slash the bond: it market-buys the coin and burns it. No admin, no oracle, no vote.
+
+> *arrha* (Latin): earnest money, the deposit you forfeit if you break the deal.
+
+This repository holds the contracts (Foundry), a Node server that runs them on a **local anvil fork** of Robinhood
+Chain, a read-only research job on live Pons data, the website, and the `arrhon` CLI. **Nothing here is deployed on
+Robinhood Chain, and nothing in it sends a transaction to a live chain.**
+
+## Run it
+
+Needs Node 20+ and [Foundry](https://getfoundry.sh) (`forge`, `anvil`).
+
+```sh
+npm ci
+(cd contracts && forge install foundry-rs/forge-std@v1.9.4 --no-git)   # once
+npm run build            # web-src/ -> web/ and web-launched/
+npm start                # http://127.0.0.1:5500
+```
+
+`npm start` boots, in order:
+
+1. a **read-only proxy** on `127.0.0.1:5502` in front of the public Robinhood Chain RPC. It only forwards an allowlist
+   of read methods (`eth_call`, `eth_getLogs`, `eth_getBalance`, ...) and refuses every send or signing method;
+2. an **anvil fork** of Robinhood Chain on `127.0.0.1:5501` that forks through that proxy (so even anvil cannot reach
+   the live chain with a write);
+3. `forge build` if `contracts/out` is missing, then deploys `PonsBurner`, `Reserve` and `ArrhonBond` **on the fork**;
+4. seeds a few demo bonds: real recent Pons coins, posted by their real deployers, impersonated on the fork only;
+5. the site and `/api/*` on `127.0.0.1:5500`, and the dev-sell research (refreshed every 30 minutes).
+
+Pages: `/` home, `/app` try-it on the fork, `/bonds` board, `/verify` tests + source, `/status` data sources,
+`/docs`, `/manifesto`, `/admin`.
+
+Set `ARRHON_NO_FORK=1` to serve the site without anvil. All settings are in `.env.example`.
+
+## Tests
+
+```sh
+npm test                 # server units + CLI smoke tests (node --test)
+npm run test:forge       # forge test on a local fork (unit + fork tests on real Pons coins), writes docs/forge-test.txt + docs/gas.txt
+cd contracts && forge test   # same, without picking a live coin for the real-coin test
+node scripts/e2e.mjs     # click-through against a running npm start (needs a Playwright Chromium)
+node scripts/shots.mjs   # screenshots of every page at 1440 and 390 into shots/, fails on console errors or horizontal scroll
+```
+
+Forge tests include: post locks ETH and pays the 1% reserve fee; pledge above balance reverts; wrong poster reverts;
+dev keeps the bag so slash reverts; dev sells part so slash buys on the curve and burns; slash after graduation buys on
+the v4 pool and burns; a big bond that graduates the coin mid-buy; min-out protection; release after the date;
+reentrancy on release; a live recent coin end to end.
+
+## CLI
+
+`cli/` is the npm package `arrhon` (zero dependencies, Node 20+). See [cli/README.md](cli/README.md).
+
+```sh
+npx arrhon research      # live Pons dev-sell stats, read-only
+npx arrhon bonds         # bonds on a running Arrhon server's fork
+npx arrhon check 1 --fork
+```
+
+## Admin and the launch gate
+
+`node scripts/admin-hash.mjs [password]` writes `ADMIN_HASH` (scrypt) and `SESSION_SECRET` to `.env` (without an
+argument it generates a password and saves it to the git-ignored `ADMIN-PASSWORD.txt`). Restart `npm start`, open
+`/admin`, log in once (12 h session, HttpOnly SameSite=Strict cookie, rate-limited login), set the token CA and buy
+URL, and switch **Launched** on.
+
+`npm run build` produces two sites: `web/` (pre-launch: no ticker, no CA, no buy link; the build fails if the ticker
+leaks in) and `web-launched/`. The server serves whichever matches the Launched switch.
+
+## Architecture
+
+```
+contracts/       ArrhonBond (post / slash / release), PonsBurner (curve or v4 pool buy -> 0xdEaD), Reserve (1% fee, buyback + burn)
+server/          proxy.mjs (read-only RPC allowlist), fork.mjs (anvil + deploy + impersonation), bonds.mjs (API logic),
+                 research.mjs (dev-sell stats), admin.mjs (login + config), limit.mjs (rate limit), env.mjs
+serve.mjs        HTTP server: static site + /api/*, CSP and security headers, same-origin + rate limit on writes
+web-src/         the UI layer only (HTML partials, CSS, ES modules, art). A redesign only touches this folder.
+cli/             the arrhon npm package
+scripts/         build-web, forge-test, admin-hash, stills (hero still from the 3D scene), shots, e2e, gen-art
+docs/            forge output and gas report shown on /verify
+```
+
+## Honest limits
+
+- The bond watches **only the wallet that posted it**. A dev who holds the coin in other wallets is not covered.
+- A slash is a market buy, so it can be **sandwiched**. The caller sets `minBurned`; the server quotes the slash with
+  an `eth_call` and sets min-out to 97% of that quote. Below it the slash reverts and can be retried.
+- A bond is a signal from an honest dev. It is not a guarantee and it pays nobody back.
+- The research number is aggregate only (share of recent Pons dev wallets that sold within 1 h / 24 h, median time
+  to first sale). There is deliberately no per-coin score and no scanner.
+- Planned, not built: a v2 "fee bond" where the coin's creator fees form the bond; the `$ARRHON` reserve buyback goes
+  live only once the contracts are deployed.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
