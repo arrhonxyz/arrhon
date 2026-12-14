@@ -1,0 +1,21 @@
+npm notice
+npm notice package: arrhon@0.1.0
+npm notice Tarball Contents
+npm notice 1.1kB LICENSE
+npm notice 2.2kB README.md
+npm notice 245B bin/arrhon.mjs
+npm notice 8.7kB lib/cli.mjs
+npm notice 7.5kB lib/research.mjs
+npm notice 1.8kB lib/rpc.mjs
+npm notice 752B package.json
+npm notice Tarball Details
+npm notice name: arrhon
+npm notice version: 0.1.0
+npm notice filename: arrhon-0.1.0.tgz
+npm notice package size: 8.5 kB
+npm notice unpacked size: 22.3 kB
+npm notice shasum: adf3a875ad7eb0d9ae4f60f380e0dda84d5026a3
+npm notice integrity: sha512-8ZpqhW3Zuv49h[...]hcayNUv243uMQ==
+npm notice total files: 7
+npm notice
+arrhon-0.1.0.tgz

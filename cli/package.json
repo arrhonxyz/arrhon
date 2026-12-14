@@ -1,0 +1,38 @@
+{
+  "name": "arrhon",
+  "version": "0.1.0",
+  "description": "Arrhon CLI: live Pons dev-sell research (read-only) and dev bonds on a local Robinhood Chain fork.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "arrhon": "bin/arrhon.mjs"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "robinhood-chain",
+    "pons",
+    "dev-bond",
+    "rug",
+    "cli"
+  ],
+  "homepage": "https://arrhon.xyz",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arrhonxyz/arrhon.git",
+    "directory": "cli"
+  },
+  "bugs": {
+    "url": "https://github.com/arrhonxyz/arrhon/issues"
+  },
+  "scripts": {
+    "test": "node --test test/cli.test.mjs"
+  }
+}
