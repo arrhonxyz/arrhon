@@ -48,7 +48,8 @@ export function createAdmin({ dataDir, env = process.env }) {
       return { ...DEFAULT_CONFIG };
     }
   };
-  const secret = Buffer.from(env.SESSION_SECRET || crypto.randomBytes(32).toString("hex"), "hex");
+  // a malformed SESSION_SECRET would give a short HMAC key: fall back to a random one (sessions end on restart)
+  const secret = /^[0-9a-fA-F]{64,}$/.test(env.SESSION_SECRET || "") ? Buffer.from(env.SESSION_SECRET, "hex") : crypto.randomBytes(32);
   const hash = env.ADMIN_HASH || "";
   const attempts = new Map();
 

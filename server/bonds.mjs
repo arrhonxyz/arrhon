@@ -94,7 +94,7 @@ export function validatePost(input) {
   if (typeof eth !== "string" || !/^\d{1,4}(\.\d{1,18})?$/.test(eth)) throw new UserError("eth: a decimal amount of ETH, e.g. 0.5");
   const wei = parseEther(eth);
   if (wei < parseEther("0.001") || wei > parseEther("100")) throw new UserError("eth: between 0.001 and 100 ETH on the demo fork");
-  if (!Number.isInteger(unlockAt)) throw new UserError("unlockAt: a unix time in seconds");
+  if (!Number.isInteger(unlockAt) || unlockAt < 0 || unlockAt > 2 ** 40) throw new UserError("unlockAt: a unix time in seconds");
   const hasPct = input.pledgePct !== undefined;
   if (hasPct && !(Number.isInteger(input.pledgePct) && input.pledgePct >= 1 && input.pledgePct <= 100)) throw new UserError("pledgePct: 1 to 100");
   if (!hasPct && (typeof input.pledge !== "string" || !/^\d{1,30}(\.\d{1,18})?$/.test(input.pledge))) throw new UserError("pledge: a decimal token amount");

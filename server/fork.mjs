@@ -60,11 +60,15 @@ export async function startAnvil() {
   forkState.status = "starting";
   anvilProc = spawn(fs.existsSync(bin) ? bin : "anvil", [
     "--fork-url", CONFIG.proxyUrl, "--port", String(CONFIG.anvilPort), "--host", "127.0.0.1", "--chain-id", String(CONFIG.chainId),
-    "--auto-impersonate", "--silent", "--timeout", "60000", "--no-rate-limit",
+    "--auto-impersonate", "--silent", "--allow-origin", `http://127.0.0.1:${CONFIG.sitePort}`, "--timeout", "60000", "--no-rate-limit",
   ], { stdio: ["ignore", "ignore", "pipe"] });
+  let spawnError = null;
+  anvilProc.on("error", (e) => { spawnError = e; forkState.status = "error"; forkState.error = `anvil could not start: ${e.message}. Install Foundry: https://getfoundry.sh`; });
   anvilProc.stderr.on("data", (d) => { forkState.error = String(d).slice(0, 400); });
   anvilProc.on("exit", (code) => { if (forkState.status !== "stopped") { forkState.status = "down"; forkState.error = `anvil exited (${code})`; } });
   for (let i = 0; i < 240; i++) {
+    if (spawnError) throw new Error(forkState.error);
+    if (anvilProc.exitCode !== null) throw new Error(`anvil exited (${anvilProc.exitCode}): ${forkState.error || "no output"}`);
     try {
       await fork.call("eth_chainId");
       forkState.forkBlock = Number(await fork.call("eth_blockNumber"));

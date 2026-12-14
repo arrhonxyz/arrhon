@@ -56,12 +56,15 @@ async function liveBlock() {
   return blockCache.value;
 }
 
-let demoCoins = { at: 0, list: [] };
+// single flight + cache: 10 min for a good list, 1 min for an empty or failed one (no amplification of Pons/RPC reads)
+let demoCoins = { at: 0, list: [], ttl: 0, inflight: null };
 async function getDemoCoins() {
-  if (Date.now() - demoCoins.at < 10 * 60_000 && demoCoins.list.length) return demoCoins.list;
-  const list = await pickDemoCoins(4);
-  demoCoins = { at: Date.now(), list: list.map((c) => ({ token: c.token, symbol: c.symbol, name: c.name, dev: c.dev, stage: c.stage, route: c.route, createdAt: c.createdAt })) };
-  return demoCoins.list;
+  if (Date.now() - demoCoins.at < demoCoins.ttl) return demoCoins.list;
+  demoCoins.inflight ||= pickDemoCoins(4)
+    .then((list) => list.map((c) => ({ token: c.token, symbol: c.symbol, name: c.name, dev: c.dev, stage: c.stage, route: c.route, createdAt: c.createdAt })))
+    .catch((e) => { log("demo coins failed: " + (e.message || e)); return []; })
+    .then((list) => { demoCoins = { at: Date.now(), list, ttl: list.length ? 10 * 60_000 : 60_000, inflight: null }; return list; });
+  return demoCoins.inflight;
 }
 
 async function bootFork() {
@@ -139,6 +142,11 @@ async function readJson(req, max = 8192) {
 }
 
 const ipOf = (req) => req.socket.remoteAddress || "?";
+// DNS-rebinding guard: only answer for the hosts this server is meant to be reached by (ALLOWED_HOSTS adds more)
+const ALLOWED_HOSTS = new Set([`127.0.0.1:${CONFIG.sitePort}`, `localhost:${CONFIG.sitePort}`, ...(process.env.ALLOWED_HOSTS || "").split(",").map((h) => h.trim()).filter(Boolean)]);
+const hostOk = (req) => ALLOWED_HOSTS.has(String(req.headers.host || "").toLowerCase());
+const hostOnly = (u) => { try { return new URL(u).host; } catch { return "?"; } };
+const clean = (e) => (e ? String(e).replace(/https?:\/\/[^\s"')]+/g,(u) => hostOnly(u)).slice(0, 200) : e);
 const sameOrigin = (req) => {
   const o = req.headers.origin;
   return !o || o === `http://${req.headers.host}` || o === `https://${req.headers.host}`;
@@ -146,7 +154,12 @@ const sameOrigin = (req) => {
 
 function serveStatic(req, res, pathname) {
   const dir = admin.read().launched ? CONFIG.webLaunchedDir : CONFIG.webDir;
-  let rel = decodeURIComponent(pathname);
+  let rel;
+  try {
+    rel = decodeURIComponent(pathname);
+  } catch {
+    return json(res, 400, { ok: false, error: "bad path" });
+  }
   if (rel === "/") rel = "/index.html";
   else if (!path.extname(rel)) rel = rel.replace(/\/$/, "") + ".html";
   const file = path.normalize(path.join(dir, rel));
@@ -162,12 +175,12 @@ function serveStatic(req, res, pathname) {
     "cache-control": immutable ? "public, max-age=604800" : "no-cache",
     ...SECURITY_HEADERS,
   });
-  fs.createReadStream(file).pipe(res);
+  fs.createReadStream(file).on("error", () => res.destroy()).pipe(res);
 }
 
 // ------------------------------------------------------------------ routes
 const forkReady = () => {
-  if (forkState.status !== "ready") throw new UserError(`the local fork is ${forkState.status}${forkState.error ? ": " + forkState.error : ""}`, 503);
+  if (forkState.status !== "ready") throw new UserError(`the local fork is ${forkState.status}${forkState.error ? ": " + clean(forkState.error) : ""}`, 503);
 };
 const idOf = (s) => {
   const n = Number(s);
@@ -253,11 +266,11 @@ async function statusReport() {
   return {
     now: new Date().toISOString(),
     sources: [
-      { name: "Robinhood Chain RPC (read-only)", url: CONFIG.liveRpc, ok: !sources.liveRpc.error, lastOkAt: sources.liveRpc.lastOkAt, detail: sources.liveRpc.block ? `block ${sources.liveRpc.block}` : null, error: sources.liveRpc.error },
-      { name: "Pons API (read-only)", url: `${CONFIG.ponsApi}/launches`, ok: !sources.ponsApi.error, lastOkAt: sources.ponsApi.lastOkAt || r?.computedAt || null, detail: null, error: sources.ponsApi.error },
-      { name: "Dev-sell research cache", url: "/api/research", ok: Boolean(r) && !sources.research.error, lastOkAt: r?.computedAt || null, detail: r ? `${r.launchesScanned} launches, ${r.errors} errors${sources.research.running ? ", refreshing" : ""}` : "computing", error: sources.research.error },
-      { name: "Read-only mainnet proxy", url: `127.0.0.1:${CONFIG.proxyPort}`, ok: Boolean(sources.proxy) && !sources.proxy?.lastError, lastOkAt: sources.proxy?.lastOkAt || null, detail: sources.proxy ? `${sources.proxy.requests} requests, ${sources.proxy.refused} refused` : "not running", error: sources.proxy?.lastError || null },
-      { name: "Local anvil fork", url: `127.0.0.1:${CONFIG.anvilPort}`, ok: forkState.status === "ready", lastOkAt: forkState.startedAt, detail: `${forkState.status}${forkBlock ? `, block ${forkBlock} (forked at ${forkState.forkBlock})` : ""}`, error: forkState.error && forkState.status !== "ready" ? forkState.error : null },
+      { name: "Robinhood Chain RPC (read-only)", url: hostOnly(CONFIG.liveRpc), ok: !sources.liveRpc.error, lastOkAt: sources.liveRpc.lastOkAt, detail: sources.liveRpc.block ? `block ${sources.liveRpc.block}` : null, error: clean(sources.liveRpc.error) },
+      { name: "Pons API (read-only)", url: hostOnly(CONFIG.ponsApi), ok: !sources.ponsApi.error, lastOkAt: sources.ponsApi.lastOkAt || r?.computedAt || null, detail: null, error: clean(sources.ponsApi.error) },
+      { name: "Dev-sell research cache", url: "/api/research", ok: Boolean(r) && !sources.research.error, lastOkAt: r?.computedAt || null, detail: r ? `${r.launchesScanned} launches, ${r.errors} errors${sources.research.running ? ", refreshing" : ""}` : "computing", error: clean(sources.research.error) },
+      { name: "Read-only mainnet proxy", url: `127.0.0.1:${CONFIG.proxyPort}`, ok: Boolean(sources.proxy) && !sources.proxy?.lastError, lastOkAt: sources.proxy?.lastOkAt || null, detail: sources.proxy ? `${sources.proxy.requests} requests, ${sources.proxy.refused} refused` : "not running", error: clean(sources.proxy?.lastError) || null },
+      { name: "Local anvil fork", url: `127.0.0.1:${CONFIG.anvilPort}`, ok: forkState.status === "ready", lastOkAt: forkState.startedAt, detail: `${forkState.status}${forkBlock ? `, block ${forkBlock} (forked at ${forkState.forkBlock})` : ""}`, error: forkState.error && forkState.status !== "ready" ? clean(forkState.error) : null },
     ],
     deployment: forkState.deployment,
   };
@@ -278,7 +291,11 @@ function verifyReport() {
 
 // ------------------------------------------------------------------ server
 const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
+  if (!hostOk(req)) {
+    res.writeHead(421, { "content-type": "text/plain" });
+    return res.end("unknown host");
+  }
+  const url = new URL(req.url, `http://${req.headers.host}`);
   try {
     if (url.pathname.startsWith("/api/")) return await api(req, res, url);
     if (req.method !== "GET" && req.method !== "HEAD") return json(res, 405, { ok: false, error: "method not allowed" });
@@ -294,6 +311,7 @@ server.listen(CONFIG.sitePort, CONFIG.host, () => log(`site on http://${CONFIG.h
 process.on("SIGINT", () => { stopAnvil(); process.exit(0); });
 process.on("SIGTERM", () => { stopAnvil(); process.exit(0); });
 process.on("exit", () => stopAnvil());
+process.on("unhandledRejection", (e) => log("unhandled rejection: " + (e?.stack || e)));
 
 const cached = readResearch();
 if (!cached || Date.now() - Date.parse(cached.computedAt) > RESEARCH_TTL_MS) refreshResearch();

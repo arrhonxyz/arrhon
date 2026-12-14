@@ -34,12 +34,18 @@ export function startProxy({ port = CONFIG.proxyPort, upstream = CONFIG.liveRpc 
       res.end(JSON.stringify(obj));
     };
     if (req.method !== "POST") return send(405, { error: "POST JSON-RPC only" });
+    // only anvil (no Origin header) talks to this proxy; a web page must not be able to use it
+    if (req.headers.origin) return send(403, { error: "browser requests are refused" });
     let size = 0;
     const parts = [];
-    for await (const d of req) {
-      size += d.length;
-      if (size > MAX_BODY) return send(413, { error: "body too large" });
-      parts.push(d);
+    try {
+      for await (const d of req) {
+        size += d.length;
+        if (size > MAX_BODY) return send(413, { error: "body too large" });
+        parts.push(d);
+      }
+    } catch {
+      return; // client went away mid-body
     }
     let body;
     try {
@@ -62,6 +68,7 @@ export function startProxy({ port = CONFIG.proxyPort, upstream = CONFIG.liveRpc 
         const j = await r.json();
         results = Array.isArray(j) ? j : [j];
         stats.lastOkAt = new Date().toISOString();
+        stats.lastError = null;
       } catch (e) {
         stats.errors++;
         stats.lastError = String(e.message || e);
