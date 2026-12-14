@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--#head title="Arrhon: put it on the line, or don't launch" desc="Dev bonds for Robinhood Chain coins. The dev locks ETH against their own bag; if the bag moves before the date, anyone can slash the bond and it buys the coin and burns it." page="home"-->
+</head>
+<body>
+<!--#nav-->
+<main id="main">
+
+  <!-- 1. HERO (stone) -->
+  <section class="band stone hero" aria-labelledby="hero-h">
+    <div class="wrap">
+      <div class="copy">
+        <p class="eyebrow">Bond · Tripwire · Burn</p>
+        <h1 id="hero-h">put it on<br>the <em>line</em></h1>
+        <div class="rule" aria-hidden="true"></div>
+        <p class="lede">The dev locks ETH against their own bag. If the bag moves before the date, anyone can pull the tripwire: the bond buys the coin and burns it.</p>
+        <div class="actions">
+          <a class="btn" href="#post">Post a bond <svg class="arrow" viewBox="0 0 34 8" aria-hidden="true"><path d="M0 4h32M28 .5 32 4l-4 3.5" fill="none" stroke="currentColor"/></svg></a>
+          <a class="link" href="/app">Watch one burn</a>
+        </div>
+        <!--pre-->
+        <div class="ca-pill"><span class="label">CA</span><span>Announced at launch</span><button type="button" disabled>Copy</button></div>
+        <!--/pre-->
+        <!--launched-->
+        <div class="ca-pill"><span class="label">$ARRHON</span><span class="num" data-ca>...</span><button type="button" data-copy-ca>Copy</button></div>
+        <!--/launched-->
+      </div>
+
+      <div class="stage" aria-hidden="true">
+        <svg class="orb" viewBox="0 0 520 520">
+          <circle cx="260" cy="260" r="186" fill="#0d0d0d"/>
+          <circle cx="260" cy="260" r="214" fill="none" stroke="#0d0d0d" stroke-width="1"/>
+          <ellipse cx="260" cy="260" rx="252" ry="92" fill="none" stroke="#f3f1ec" stroke-width="1" transform="rotate(-18 260 260)" opacity=".8"/>
+          <ellipse cx="260" cy="260" rx="236" ry="150" fill="none" stroke="#f3f1ec" stroke-width=".7" transform="rotate(28 260 260)" opacity=".55"/>
+          <circle cx="260" cy="260" r="160" fill="none" stroke="#f3f1ec" stroke-width=".6" opacity=".35" stroke-dasharray="2 6"/>
+          <circle cx="491" cy="182" r="4" fill="#0d0d0d"/>
+          <circle cx="44" cy="330" r="3" fill="#f3f1ec"/>
+          <g fill="#f3f1ec" opacity=".85"><circle cx="208" cy="132" r="1.2"/><circle cx="330" cy="170" r="1"/><circle cx="168" cy="300" r="1"/><circle cx="352" cy="352" r="1.4"/><circle cx="290" cy="110" r=".9"/></g>
+        </svg>
+        <canvas class="smoke" data-smoke></canvas>
+        <div class="subject" data-subject>
+          <img src="/art/shackle-still.webp" alt="" width="900" height="900" fetchpriority="high">
+        </div>
+        <div class="peaks"><img src="/art/peaks-stone.svg" alt="" width="1200" height="420"></div>
+      </div>
+
+      <div class="side-words" aria-hidden="true">
+        <span>Post</span><span>Hold</span><span>Check</span><span>Burn</span>
+        <svg class="star" viewBox="0 0 26 26"><path d="M13 0 L14.6 11.4 L26 13 L14.6 14.6 L13 26 L11.4 14.6 L0 13 L11.4 11.4 Z" fill="currentColor"/></svg>
+      </div>
+
+      <aside class="live-card" aria-label="Live numbers">
+        <div class="row"><span class="label"><span class="pulse" aria-hidden="true"></span>Live block</span><span class="num" data-live-block>reading</span></div>
+        <div class="big" data-hook-pct>...</div>
+        <p>of Pons devs who held their coin sold some of it within the first hour of launch.</p>
+        <div class="meta" data-hook-meta>reading Pons and Robinhood Chain</div>
+      </aside>
+    </div>
+    <svg class="wave to-cream" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V52C220 10 470 4 730 40S1210 92 1440 34V90Z"/></svg>
+  </section>
+
+  <!-- 2. THE BOND (cream) -->
+  <section class="band cream cert" aria-labelledby="cert-h">
+    <div class="wrap">
+      <div class="card-zone rise">
+        <div class="phases" role="list" aria-label="Bond states">
+          <span class="phase" data-s="posted" role="listitem" title="Posted"><span class="sr">Posted</span></span><span class="tick" aria-hidden="true"></span>
+          <span class="phase" data-s="holding" role="listitem" title="Holding"><span class="sr">Holding</span></span><span class="tick" aria-hidden="true"></span>
+          <span class="phase" data-s="checked" role="listitem" title="Checked"><span class="sr">Checked</span></span><span class="tick" aria-hidden="true"></span>
+          <span class="phase" data-s="released" role="listitem" title="Released"><span class="sr">Released</span></span><span class="tick" aria-hidden="true"></span>
+          <span class="phase" data-s="slashed" role="listitem" title="Slashed"><span class="sr">Slashed</span></span>
+        </div>
+        <figure class="bondcard" aria-label="The bond card">
+          <div class="inner">
+            <div class="top"><span>XII</span><span aria-hidden="true">&#10022;</span></div>
+            <svg viewBox="0 0 200 260" aria-hidden="true" fill="none" stroke="#ece9e4" stroke-width="1.1">
+              <circle cx="100" cy="40" r="10"/><path d="M93 40a7 7 0 1 0 10-6.3"/>
+              <path d="M100 6v20M100 54v8"/>
+              <path d="M70 196V120a30 30 0 0 1 60 0v76"/>
+              <path d="M78 196V120a22 22 0 0 1 44 0v76"/>
+              <path d="M74 132a26 26 0 0 1 52 0" stroke="#ff5a1f" stroke-width="1.6"/>
+              <rect x="56" y="188" width="88" height="16" rx="3"/>
+              <circle cx="56" cy="196" r="9"/><circle cx="144" cy="196" r="9"/>
+              <path d="M40 222h120M60 230h80" opacity=".6"/>
+              <ellipse cx="100" cy="246" rx="14" ry="6"/><ellipse cx="100" cy="246" rx="6" ry="14" transform="rotate(90 100 246)" opacity=".0"/>
+              <g opacity=".7"><path d="M24 70l4 -4 4 4 -4 4z"/><path d="M168 96l3-3 3 3-3 3z"/><circle cx="30" cy="150" r="1.4"/><circle cx="172" cy="160" r="1.2"/><path d="M160 40a10 10 0 1 0 8 16 8 8 0 1 1-8-16z"/></g>
+            </svg>
+            <figcaption class="name">THE BOND</figcaption>
+          </div>
+        </figure>
+      </div>
+      <div class="text rise">
+        <h2 id="cert-h">What the dev<br>puts on the <em>line</em></h2>
+        <p class="lede">A bond is ETH locked in the Arrhon contract next to a promise: this wallet keeps at least this many tokens until this date. 1% goes to the reserve. The contract has no owner, so nobody can unlock it early, us included.</p>
+        <p class="note dim">Posted, holding, checked, then released to the dev after the date, or slashed if the bag moved first.</p>
+        <a class="btn" href="/app">Try it on the fork <svg class="arrow" viewBox="0 0 34 8" aria-hidden="true"><path d="M0 4h32M28 .5 32 4l-4 3.5" fill="none" stroke="currentColor"/></svg></a>
+      </div>
+    </div>
+    <div class="side-words" aria-hidden="true"><span>Post</span><span>Hold</span><span>Release</span></div>
+    <svg class="wave to-ink" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V30C260 86 520 90 760 52S1200 6 1440 46V90Z"/></svg>
+  </section>
+
+  <!-- 3. TRIPWIRE + BOARD (ink) -->
+  <section class="band ink wire" id="tech" aria-labelledby="wire-h">
+    <div class="wrap">
+      <div class="text rise">
+        <h2 id="wire-h">Anyone can<br>pull the <em>tripwire</em></h2>
+        <p class="lede">Until the unlock date anyone can call <code class="num">slash(id)</code>. The contract reads the dev wallet's balance. Below the pledge, the bond is slashed. No admin, no oracle, no vote.</p>
+        <ul class="mechanism">
+          <li><b>Bond vault</b><span>ETH held by the contract, no withdraw path except release after the date.</span></li>
+          <li><b>Tripwire</b><span>anyone can check <code>balanceOf(dev)</code> against the pledge.</span></li>
+          <li><b>Burner</b><span>a slash buys the coin on its Pons curve or pool and sends every token to <code>0x...dEaD</code>.</span></li>
+        </ul>
+        <a class="btn ghost" href="/bonds">See every bond <svg class="arrow" viewBox="0 0 34 8" aria-hidden="true"><path d="M0 4h32M28 .5 32 4l-4 3.5" fill="none" stroke="currentColor"/></svg></a>
+      </div>
+      <div class="fall" aria-hidden="true">
+        <canvas data-embers></canvas>
+      </div>
+    </div>
+    <div class="wrap board" data-board data-limit="5">
+      <div class="head">
+        <h3>The board, live on the fork</h3>
+        <span class="forktag">Local fork demo</span>
+      </div>
+      <div class="scroller">
+        <table class="table">
+          <thead><tr><th>Coin</th><th>ETH at stake</th><th class="hide-s">Pledged</th><th>Unlocks in</th><th>Status</th><th><span class="sr">Action</span></th></tr></thead>
+          <tbody data-rows><tr><td colspan="6" class="dim">Reading the fork...</td></tr></tbody>
+        </table>
+      </div>
+      <p class="msg" data-msg role="status"></p>
+    </div>
+    <svg class="wave to-cream" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V52C220 10 470 4 730 40S1210 92 1440 34V90Z"/></svg>
+  </section>
+
+  <!-- 4. TRY IT (cream) -->
+  <section class="band cream try" id="try" aria-labelledby="try-h">
+    <div class="wrap" data-demo>
+      <div class="intro">
+        <h2 id="try-h" class="rise">Break the promise.<br>Watch it <em>burn</em>.</h2>
+        <div class="rise">
+          <p class="lede">A local fork of Robinhood Chain with the real Pons contracts. Pick a coin launched in the last hours, act as its dev for a minute, and move the bag.</p>
+          <p class="note dim">Local fork demo: the coin's real deployer is impersonated on the fork. Every number below comes back from the fork.</p>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="step" data-step="1">
+          <span class="n">01</span>
+          <h3>Post bond</h3>
+          <label class="sr" for="demo-coin">Coin</label>
+          <select id="demo-coin" data-coin><option>Loading recent coins...</option></select>
+          <p data-step-note>0.5 ETH against the dev's whole bag, unlocking in 3 days.</p>
+          <button class="btn" type="button" data-post disabled>Post bond</button>
+        </div>
+        <div class="step" data-step="2">
+          <span class="n">02</span>
+          <h3>Move the bag</h3>
+          <p data-move-note>The dev sells 30% on the Pons curve, or sends it to a fresh wallet if the coin trades on its pool.</p>
+          <button class="btn" type="button" data-move disabled>Move the bag</button>
+        </div>
+        <div class="step" data-step="3">
+          <span class="n">03</span>
+          <h3>Slash</h3>
+          <p>Anyone presses it. The contract checks the balance, buys the coin with the bond and burns it.</p>
+          <button class="btn ember" type="button" data-slash disabled>Slash</button>
+        </div>
+      </div>
+      <div class="trace" data-trace aria-live="polite">
+        <div><span class="k">Balance check</span><span class="v" data-t="check">waiting for a bond</span></div>
+        <div><span class="k">Buy</span><span class="v" data-t="buy">-</span></div>
+        <div><span class="k">Burn</span><span class="v" data-t="burn">-</span></div>
+        <div><span class="k">Transaction</span><span class="v" data-t="tx">-</span></div>
+      </div>
+      <p class="msg" data-msg role="status"></p>
+    </div>
+    <svg class="wave to-ink" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V30C260 86 520 90 760 52S1200 6 1440 46V90Z"/></svg>
+  </section>
+
+  <!-- 5. TOKEN (ink) -->
+  <section class="band ink token" id="token" aria-labelledby="token-h">
+    <div class="wrap">
+      <div class="text rise">
+        <!--pre-->
+        <h2 id="token-h">The token<br>comes <em>later</em></h2>
+        <p class="lede">Every bond pays 1% into the reserve. The reserve has one job: once the token exists, anyone can make it buy the token and burn it. Name, contract and buy link are announced at launch.</p>
+        <!--/pre-->
+        <!--launched-->
+        <h2 id="token-h">$ARRHON,<br>fed by <em>bonds</em></h2>
+        <p class="lede">Every bond pays 1% into the reserve. Anyone can make the reserve buy $ARRHON and burn it.</p>
+        <a class="btn" href="#" data-buy rel="noopener" target="_blank">Buy on Pons <svg class="arrow" viewBox="0 0 34 8" aria-hidden="true"><path d="M0 4h32M28 .5 32 4l-4 3.5" fill="none" stroke="currentColor"/></svg></a>
+        <!--/launched-->
+      </div>
+      <table class="spec rise">
+        <!--pre-->
+        <tr><th scope="row">Ticker</th><td>Announced at launch</td></tr>
+        <tr><th scope="row">Contract</th><td>Announced at launch</td></tr>
+        <!--/pre-->
+        <!--launched-->
+        <tr><th scope="row">Ticker</th><td>$ARRHON</td></tr>
+        <tr><th scope="row">Contract</th><td class="num" data-ca>...</td></tr>
+        <!--/launched-->
+        <tr><th scope="row">Network</th><td>Robinhood Chain, chain id 4663, launched on Pons</td></tr>
+        <tr><th scope="row">Reserve fee</th><td>1% of every bond posted <span class="planned">Planned</span></td></tr>
+        <tr><th scope="row">Reserve use</th><td>Market-buys the token and sends it to 0x...dEaD. Callable by anyone, no withdraw function. <span class="planned">Planned</span></td></tr>
+        <tr><th scope="row">Bond contracts</th><td>Tested on a local fork of Robinhood Chain, not deployed on chain yet. <a href="/verify">See the tests</a></td></tr>
+      </table>
+    </div>
+    <svg class="wave to-cream" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V52C220 10 470 4 730 40S1210 92 1440 34V90Z"/></svg>
+  </section>
+
+  <!-- 6. PROCESS (cream) -->
+  <section class="band cream process" aria-labelledby="process-h">
+    <div class="wrap">
+      <h2 id="process-h" class="rise">Four steps,<br><em>one</em> rule</h2>
+      <ol class="timeline rise">
+        <li><span class="n">01</span><h3>Post</h3><p>The coin's deployer locks ETH and pledges a token amount up to its balance, with an unlock date up to a year out.</p></li>
+        <li><span class="n">02</span><h3>Hold</h3><p>Nothing happens while the bag stays put. The board counts down to the date.</p></li>
+        <li><span class="n">03</span><h3>Check</h3><p>Anyone presses Check. The contract compares <code class="num">balanceOf(dev)</code> with the pledge. A bond that holds cannot be slashed.</p></li>
+        <li><span class="n">04</span><h3>Release or slash</h3><p>After the date the dev takes the ETH back. If the bag moved first, that ETH bought the coin and the tokens sit at <span class="fork">0x...dEaD</span>.</p></li>
+      </ol>
+    </div>
+    <svg class="wave to-stone" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V30C260 86 520 90 760 52S1200 6 1440 46V90Z"/></svg>
+  </section>
+
+  <!-- 7. POST A BOND (stone) -->
+  <section class="band stone post" id="post" aria-labelledby="post-h">
+    <div class="wrap">
+      <div class="art" aria-hidden="true">
+        <svg viewBox="0 0 460 560" preserveAspectRatio="xMidYMax meet">
+          <defs>
+            <radialGradient id="ember" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff5a1f" stop-opacity=".55"/><stop offset=".55" stop-color="#ff5a1f" stop-opacity=".12"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></radialGradient>
+          </defs>
+          <circle cx="230" cy="200" r="200" fill="none" stroke="#0d0d0d" stroke-width=".7" opacity=".6"/>
+          <circle cx="230" cy="200" r="150" fill="url(#ember)"/>
+          <circle cx="230" cy="200" r="92" fill="#0d0d0d"/>
+          <circle cx="230" cy="200" r="80" fill="none" stroke="#ece9e4" stroke-width=".8"/>
+          <circle cx="230" cy="200" r="58" fill="none" stroke="#ff5a1f" stroke-width="1.4"/>
+          <text x="230" y="214" text-anchor="middle" font-family="Bodoni Moda, Georgia, serif" font-size="44" font-style="italic" fill="#ece9e4">a</text>
+          <g fill="none" stroke="#0d0d0d" stroke-width="7">
+            <ellipse cx="96" cy="300" rx="30" ry="16" transform="rotate(-34 96 300)"/>
+            <ellipse cx="140" cy="276" rx="30" ry="16" transform="rotate(56 140 276)"/>
+            <ellipse cx="190" cy="300" rx="30" ry="16" transform="rotate(-34 190 300)" stroke="#ece9e4"/>
+            <ellipse cx="236" cy="320" rx="30" ry="16" transform="rotate(56 236 320)"/>
+            <ellipse cx="284" cy="300" rx="30" ry="16" transform="rotate(-34 284 300)"/>
+            <ellipse cx="330" cy="276" rx="30" ry="16" transform="rotate(56 330 276)"/>
+          </g>
+          <g fill="#0d0d0d"><circle cx="58" cy="90" r="2"/><circle cx="400" cy="70" r="1.5"/><circle cx="420" cy="330" r="2"/></g>
+          <path d="M402 120 L404 134 L418 136 L404 138 L402 152 L400 138 L386 136 L400 134 Z" fill="#0d0d0d"/>
+        </svg>
+        <img src="/art/peaks-cream.svg" alt="" width="900" height="360" loading="lazy" class="post-peaks">
+      </div>
+      <form data-post-form novalidate>
+        <div class="head">
+          <h2 id="post-h">What will you <em>stake</em>?</h2>
+          <p class="lede">Post a real bond on the local fork. It posts as the coin's real Pons deployer, impersonated on the fork only. Nothing is sent to Robinhood Chain.</p>
+        </div>
+        <div class="field wide">
+          <label for="f-token">Token contract</label>
+          <input id="f-token" name="token" autocomplete="off" spellcheck="false" placeholder="0x... a Pons coin" list="recent-coins" required pattern="0x[0-9a-fA-F]{40}">
+          <datalist id="recent-coins"></datalist>
+          <span class="hint" data-token-hint>Any Pons coin whose deployer still holds some of it. Recent ones are suggested.</span>
+        </div>
+        <div class="field">
+          <label for="f-pledge">Pledge, share of the dev bag</label>
+          <select id="f-pledge" name="pledgePct"><option value="100">100%</option><option value="80">80%</option><option value="50">50%</option><option value="25">25%</option></select>
+        </div>
+        <div class="field">
+          <label for="f-eth">ETH bond</label>
+          <input id="f-eth" name="eth" inputmode="decimal" value="0.5" required pattern="\d{1,4}(\.\d{1,18})?">
+        </div>
+        <div class="field wide">
+          <label for="f-unlock">Unlock date (UTC)</label>
+          <input id="f-unlock" name="unlock" type="datetime-local" required>
+          <span class="hint">Between one hour and one year from now.</span>
+        </div>
+        <div class="submit">
+          <button class="btn" type="submit">Post the bond <svg class="arrow" viewBox="0 0 34 8" aria-hidden="true"><path d="M0 4h32M28 .5 32 4l-4 3.5" fill="none" stroke="currentColor"/></svg></button>
+          <span class="forktag">Local fork demo</span>
+        </div>
+        <p class="msg result" data-msg role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+<!--#foot-->
+</body>
+</html>

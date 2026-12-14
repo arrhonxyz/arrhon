@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--#head title="Arrhon docs: how dev bonds work" desc="How an Arrhon bond is posted, checked, slashed and released, the contract interface, the API, the CLI and the honest limits." page="plain"-->
+</head>
+<body>
+<!--#nav-->
+<main id="main">
+  <section class="band stone page-head" aria-labelledby="docs-h">
+    <div class="wrap">
+      <p class="eyebrow">Docs</p>
+      <h1 id="docs-h">how the bond <em>works</em></h1>
+      <p class="lede">Three contracts, one rule: the wallet that launched the coin keeps its pledged tokens until the date, or its ETH buys the coin and burns it.</p>
+    </div>
+    <svg class="wave to-cream" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V52C220 10 470 4 730 40S1210 92 1440 34V90Z"/></svg>
+  </section>
+
+  <section class="band cream section">
+    <div class="wrap prose">
+      <h2>The <em>life</em> of a bond</h2>
+      <h3>1. Post</h3>
+      <p>The coin's deployer (the address Pons records as its creator) calls <code>post(token, pledge, unlockAt)</code> with ETH. The contract checks that the caller really is that deployer, that the pledge is not above its current balance, and that the unlock date is between 1 hour and 365 days out. The bond must be at least 0.001 ETH. 1% goes to the reserve; 99% stays locked as the bond.</p>
+      <h3>2. Hold</h3>
+      <p>Nothing happens while <code>balanceOf(dev)</code> stays at or above the pledge. A dev can pledge part of the bag and stay free to move the rest.</p>
+      <h3>3. Check</h3>
+      <p>Before the unlock date, anyone can call <code>slash(id, minBurned)</code>. The contract reads the dev's balance in the same transaction. If it is still at or above the pledge, the call reverts with <code>StillHolding</code> and nothing changes. There is no admin, no oracle and no vote: the token balance is the only input.</p>
+      <h3>4. Slash or release</h3>
+      <p>If the balance is below the pledge, the whole bond goes to the burner. While the coin trades on its Pons bonding curve the burner buys on the curve; after graduation it buys on the coin's Uniswap v4 pool through the Universal Router. Every token bought goes to <code>0x000000000000000000000000000000000000dEaD</code>. After the unlock date nobody can slash, and the dev calls <code>release(id)</code> to take the ETH back.</p>
+
+      <h2>Contracts</h2>
+      <ul>
+        <li><b>ArrhonBond</b>: <code>post</code>, <code>slash</code>, <code>release</code>, <code>check(id)</code> view, <code>getBond(id)</code>. Per-bond struct, custom errors, events <code>Posted</code>, <code>Slashed</code>, <code>Released</code>, a reentrancy guard on every state change. No owner, no upgrade, no pause.</li>
+        <li><b>PonsBurner</b>: <code>buyAndBurn(token, minBurned)</code>. Picks the route (curve or pool), buys, sends to the dead address, reverts with <code>BurnedTooLittle</code> below min-out.</li>
+        <li><b>Reserve</b>: receives the 1% fee. Its token can be set once; after that anyone can call <code>buyback(minBurned)</code> and the reserve buys that token and burns it. There is no withdraw function.</li>
+      </ul>
+      <p>Gas on the fork: <code>post</code> about 164k, <code>check</code> under 15k, <code>release</code> about 40k, <code>slash</code> from about 41k when it refuses up to about 1.3M for a large slash that crosses graduation. The full report and 28 passing tests are on <a href="/verify">Verify</a>.</p>
+
+      <h2>Run it <em>yourself</em></h2>
+      <p><code>npm start</code> boots a read-only proxy to Robinhood Chain on :5502, an anvil fork on :5501, deploys the three contracts on the fork and serves this site on 127.0.0.1:5500. The demo posts bonds as real Pons deployers, impersonated on the fork only. Nothing is ever sent to Robinhood Chain.</p>
+      <h3>API</h3>
+      <ul>
+        <li><code>GET /api/research</code>: the cached dev-sell numbers, sample size and time computed.</li>
+        <li><code>GET /api/bonds</code>, <code>GET /api/bonds/:id</code>: the board.</li>
+        <li><code>POST /api/bonds</code> <code>{ token, eth, pledgePct | pledge, unlockAt }</code>: post on the fork.</li>
+        <li><code>POST /api/bonds/:id/check</code>: runs slash as a call, sends it on the fork only if it would succeed.</li>
+        <li><code>POST /api/bonds/:id/move</code>, <code>/release</code>: demo actions on the fork.</li>
+        <li><code>GET /api/status</code>, <code>/api/verify</code>, <code>/api/live-block</code>.</li>
+      </ul>
+      <h3>CLI</h3>
+      <p><code>npx arrhon research</code> prints the live Pons numbers from your own machine. <code>arrhon bonds</code>, <code>arrhon check &lt;id&gt; --fork</code> and <code>arrhon post ... --fork</code> talk to a running Arrhon server. Every write command needs <code>--fork</code>.</p>
+
+      <h2>Where the hook number <em>comes from</em></h2>
+      <p>The server takes the newest Pons launches that are at least 25 hours old, then reads every ERC-20 transfer to and from each deployer wallet in the first 24 hours. A sale is a transfer from the deployer into the coin's Pons curve or the v4 PoolManager. Burns are not counted as sales. Devs who never held their coin are left out. It is aggregate only: there is no per-coin score and no scanner. See <a href="/app">the try-it page</a> for the full breakdown.</p>
+    </div>
+    <svg class="wave to-ink" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V30C260 86 520 90 760 52S1200 6 1440 46V90Z"/></svg>
+  </section>
+
+  <section class="band ink section" aria-labelledby="limits-h">
+    <div class="wrap">
+      <h2 id="limits-h">Honest <em>limits</em></h2>
+      <div class="qa">
+        <div><h3>One wallet only</h3><p>The bond watches the wallet that posted it. A dev who bought with other wallets, or who moved tokens out before posting, is not covered. The pledge can never be above what the posting wallet holds.</p></div>
+        <div><h3>The slash can be sandwiched</h3><p>A slash is a market buy, so a bot can front-run it. The caller passes a min-out (the site quotes the slash with a call and sets min-out to 97% of that quote); below it the whole slash reverts and can be retried.</p></div>
+        <div><h3>A signal, not a guarantee</h3><p>A bond says the dev put ETH behind their word. It does not make a coin good, it does not pay anyone back, and it ends on the unlock date.</p></div>
+        <div><h3>Not on chain yet</h3><p>The contracts run on a local fork of Robinhood Chain and are tested against real Pons coins there. Nothing is deployed on Robinhood Chain. A v2 where creator fees form the bond is planned.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+<!--#foot-->
+</body>
+</html>

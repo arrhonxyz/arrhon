@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--#head title="Arrhon status: every data source" desc="Each data source behind the Arrhon site, when it last answered and any error." page="status"-->
+</head>
+<body>
+<!--#nav-->
+<main id="main">
+  <section class="band stone page-head" aria-labelledby="status-h">
+    <div class="wrap">
+      <p class="eyebrow">Status</p>
+      <h1 id="status-h">what is <em>live</em></h1>
+      <p class="lede">Every number on this site comes from one of these sources. Read-only sources talk to Robinhood Chain and the Pons API; writes only ever go to the local fork.</p>
+    </div>
+    <svg class="wave to-ink" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V30C260 86 520 90 760 52S1200 6 1440 46V90Z"/></svg>
+  </section>
+
+  <section class="band ink section" aria-label="Data sources">
+    <div class="wrap board">
+      <div class="head">
+        <h2 class="h3like">Data sources</h2>
+        <span class="forktag" data-now>checking</span>
+      </div>
+      <div class="scroller">
+        <table class="table">
+          <thead><tr><th>Source</th><th>State</th><th class="hide-s">Last answer</th><th>Detail</th></tr></thead>
+          <tbody data-status-rows><tr><td colspan="4" class="dim">Checking...</td></tr></tbody>
+        </table>
+      </div>
+      <p class="msg" data-msg role="status"></p>
+      <p class="dim">Refreshes every 15 seconds while this tab is open. Times in UTC.</p>
+    </div>
+  </section>
+</main>
+<!--#foot-->
+</body>
+</html>

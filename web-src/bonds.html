@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--#head title="Bond board: every Arrhon bond on the fork" desc="Every bond on the local fork with ETH at stake, pledge, countdown and status. Anyone can press Check now." page="bonds"-->
+</head>
+<body>
+<!--#nav-->
+<main id="main">
+  <section class="band stone page-head" aria-labelledby="bonds-h">
+    <div class="wrap">
+      <p class="eyebrow">Bond board · local fork demo</p>
+      <h1 id="bonds-h">every bond, <em>open</em></h1>
+      <p class="lede">Each row is a bond posted on the local fork by a real Pons deployer (impersonated on the fork). Check now runs <code class="num">slash(id)</code> as a call first and only sends it when the contract would accept it.</p>
+    </div>
+    <svg class="wave to-ink" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V30C260 86 520 90 760 52S1200 6 1440 46V90Z"/></svg>
+  </section>
+
+  <section class="band ink section" aria-label="Bonds">
+    <div class="wrap board" data-board>
+      <div class="head">
+        <h2 class="h3like">The board</h2>
+        <span class="forktag">Local fork demo</span>
+      </div>
+      <p class="dim" data-totals>Reading the fork...</p>
+      <div class="scroller">
+        <table class="table">
+          <thead><tr><th>Coin</th><th>ETH at stake</th><th class="hide-s">Pledged</th><th>Unlocks in</th><th>Status</th><th><span class="sr">Action</span></th></tr></thead>
+          <tbody data-rows><tr><td colspan="6" class="dim">Reading the fork...</td></tr></tbody>
+        </table>
+      </div>
+      <p class="msg" data-msg role="status"></p>
+      <dl class="kv contracts" data-contracts></dl>
+      <p><a class="btn ghost" href="/#post">Post a bond <svg class="arrow" viewBox="0 0 34 8" aria-hidden="true"><path d="M0 4h32M28 .5 32 4l-4 3.5" fill="none" stroke="currentColor"/></svg></a></p>
+    </div>
+  </section>
+</main>
+<!--#foot-->
+</body>
+</html>

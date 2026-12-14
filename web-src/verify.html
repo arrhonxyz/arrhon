@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--#head title="Verify Arrhon: tests, gas and contract source" desc="The forge test output, gas report, fork deployment and the full Solidity source of the Arrhon contracts." page="verify"-->
+</head>
+<body>
+<!--#nav-->
+<main id="main">
+  <section class="band stone page-head" aria-labelledby="verify-h">
+    <div class="wrap">
+      <p class="eyebrow">Verify</p>
+      <h1 id="verify-h">read the <em>proof</em></h1>
+      <p class="lede">Do not take our word for it. Below is the literal forge test output (unit tests plus fork tests on real Pons coins), the gas report, where the contracts sit on the local fork, and every line of their source.</p>
+    </div>
+    <svg class="wave to-cream" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V52C220 10 470 4 730 40S1210 92 1440 34V90Z"/></svg>
+  </section>
+
+  <section class="band cream section" aria-label="Evidence">
+    <div class="wrap prose wide-prose" data-verify>
+      <p class="dim" data-verify-note>Reading the server...</p>
+      <h2>Deployment on the <em>fork</em></h2>
+      <dl class="kv" data-deploy><dt>Status</dt><dd>reading</dd></dl>
+      <h2>forge <em>test</em></h2>
+      <p class="dim" data-forge-at></p>
+      <pre class="out" data-forge tabindex="0" aria-label="forge test output">reading</pre>
+      <h2>Gas <em>report</em></h2>
+      <pre class="out" data-gas tabindex="0" aria-label="gas report">reading</pre>
+      <h2>Contract <em>source</em></h2>
+      <div data-sources></div>
+      <p>Run it yourself: <code>npm run test:forge</code> (needs Foundry and the read-only RPC), or <code>cd contracts &amp;&amp; forge test</code>. See the <a href="/docs">docs</a> and the <a href="/status">status of every data source</a>.</p>
+    </div>
+  </section>
+</main>
+<!--#foot-->
+</body>
+</html>

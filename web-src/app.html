@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--#head title="Try Arrhon on a fork of Robinhood Chain" desc="Post a bond as a real Pons dev on a local fork, move the bag and slash it. Every number comes back from the fork." page="app"-->
+</head>
+<body>
+<!--#nav-->
+<main id="main">
+  <section class="band stone page-head" aria-labelledby="app-h">
+    <div class="wrap">
+      <p class="eyebrow">Local fork demo</p>
+      <h1 id="app-h">break a <em>promise</em></h1>
+      <p class="lede">A local anvil fork of Robinhood Chain with the real Pons factory, curves and pools, and the Arrhon contracts deployed on top. You act as a real coin's deployer, impersonated on the fork only. Nothing is sent to Robinhood Chain.</p>
+    </div>
+    <svg class="wave to-cream" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V52C220 10 470 4 730 40S1210 92 1440 34V90Z"/></svg>
+  </section>
+
+  <section class="band cream try" aria-labelledby="try-h">
+    <div class="wrap" data-demo>
+      <div class="intro">
+        <h2 id="try-h">Post, move,<br><em>slash</em></h2>
+        <div>
+          <p class="lede">Pick a coin launched on Pons in the last hours whose dev still holds a bag. Post a 0.5 ETH bond against the whole bag, then sell part of it and pull the tripwire.</p>
+          <p class="note dim">Press Slash before moving the bag first: the contract refuses, and nothing is sent.</p>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="step" data-step="1">
+          <span class="n">01</span>
+          <h3>Post bond</h3>
+          <label class="sr" for="demo-coin">Coin</label>
+          <select id="demo-coin" data-coin><option>Loading recent coins...</option></select>
+          <p data-step-note>0.5 ETH against the dev's whole bag, unlocking in 3 days.</p>
+          <button class="btn" type="button" data-post disabled>Post bond</button>
+        </div>
+        <div class="step" data-step="2">
+          <span class="n">02</span>
+          <h3>Move the bag</h3>
+          <p data-move-note>The dev sells 30% on the Pons curve, or on the coin's pool after graduation.</p>
+          <button class="btn" type="button" data-move disabled>Move the bag</button>
+        </div>
+        <div class="step" data-step="3">
+          <span class="n">03</span>
+          <h3>Slash</h3>
+          <p>Anyone presses it. The contract checks the balance, buys the coin with the bond and burns it.</p>
+          <button class="btn ember" type="button" data-slash disabled>Slash</button>
+        </div>
+      </div>
+      <div class="trace" data-trace aria-live="polite">
+        <div><span class="k">Balance check</span><span class="v" data-t="check">waiting for a bond</span></div>
+        <div><span class="k">Buy</span><span class="v" data-t="buy">-</span></div>
+        <div><span class="k">Burn</span><span class="v" data-t="burn">-</span></div>
+        <div><span class="k">Transaction</span><span class="v" data-t="tx">-</span></div>
+      </div>
+      <p class="msg" data-msg role="status"></p>
+    </div>
+    <svg class="wave to-ink" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V30C260 86 520 90 760 52S1200 6 1440 46V90Z"/></svg>
+  </section>
+
+  <section class="band ink section" aria-labelledby="why-h">
+    <div class="wrap prose" data-research>
+      <p class="eyebrow">Live Pons research, read-only</p>
+      <h2 id="why-h">Why the bond <em>exists</em></h2>
+      <p class="lede"><span class="num" data-hook-pct>...</span> of Pons devs who held their coin sold some of it within the first hour.</p>
+      <dl class="kv" data-research-kv>
+        <dt>Status</dt><dd>reading Pons and Robinhood Chain</dd>
+      </dl>
+      <p class="dim" data-research-method></p>
+      <p class="dim" data-hook-meta></p>
+    </div>
+  </section>
+</main>
+<!--#foot-->
+</body>
+</html>

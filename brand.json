@@ -1,0 +1,19 @@
+{
+  "name": "Arrhon",
+  "ticker": "ARRHON",
+  "domain": "arrhon.xyz",
+  "x": "arrhon",
+  "tagline": "Put it on the line, or don't launch.",
+  "one_liner": "The dev locks ETH against their own bag. If the bag moves before the date, anyone can trigger the bond: it buys the coin and burns it.",
+  "pons_description": "Dev bonds for Robinhood Chain coins. The dev locks ETH against their own bag; if the bag moves before the date, anyone can slash the bond and it market-buys the coin and burns it. No admin, no trust me.",
+  "root": "Latin arrha: earnest money, the deposit you forfeit if you break the deal",
+  "chain": "Robinhood Chain",
+  "launched": false,
+  "ca": "",
+  "pons": "",
+  "github": "https://github.com/arrhonxyz/arrhon",
+  "fee": "1% of every bond posted goes to the reserve that buys back $ARRHON (planned until the contracts are live)",
+  "palette": { "stone": "#b9b9b9", "cream": "#ece9e4", "ink": "#0d0d0d", "accent_rare": "#ff5a1f" },
+  "palette_v1": { "bg": "#0a0b0d", "fg": "#ecebe6", "dim": "#8d9096", "accent_rare": "#ff5a1f" },
+  "type": { "display": "Bodoni Moda (self-hosted, one italic word per big headline)", "labels": "Hanken Grotesk, tracked uppercase", "numbers": "JetBrains Mono" }
+}
