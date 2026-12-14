@@ -1,0 +1,27 @@
+
+web/404.html
+  slop score 100/100  (0 fail, 0 warn, 0 info)
+
+web/admin.html
+  slop score 100/100  (0 fail, 0 warn, 0 info)
+
+web/app.html
+  slop score 100/100  (0 fail, 0 warn, 0 info)
+
+web/bonds.html
+  slop score 100/100  (0 fail, 0 warn, 0 info)
+
+web/docs.html
+  slop score 100/100  (0 fail, 0 warn, 0 info)
+
+web/index.html
+  slop score 100/100  (0 fail, 0 warn, 0 info)
+
+web/manifesto.html
+  slop score 100/100  (0 fail, 0 warn, 0 info)
+
+web/status.html
+  slop score 100/100  (0 fail, 0 warn, 0 info)
+
+web/verify.html
+  slop score 100/100  (0 fail, 0 warn, 0 info)

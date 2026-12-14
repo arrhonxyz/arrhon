@@ -33,7 +33,8 @@ npm start                # http://127.0.0.1:5500
 Pages: `/` home, `/app` try-it on the fork, `/bonds` board, `/verify` tests + source, `/status` data sources,
 `/docs`, `/manifesto`, `/admin`.
 
-Set `ARRHON_NO_FORK=1` to serve the site without anvil. All settings are in `.env.example`.
+Set `ARRHON_NO_FORK=1` to serve the site without anvil. The server only answers for `127.0.0.1:PORT` and
+`localhost:PORT` (DNS-rebinding guard); add public host names with `ALLOWED_HOSTS`. All settings are in `.env.example`.
 
 ## Tests
 
@@ -42,13 +43,16 @@ npm test                 # server units + CLI smoke tests (node --test)
 npm run test:forge       # forge test on a local fork (unit + fork tests on real Pons coins), writes docs/forge-test.txt + docs/gas.txt
 cd contracts && forge test   # same, without picking a live coin for the real-coin test
 node scripts/e2e.mjs     # click-through against a running npm start (needs a Playwright Chromium)
+node scripts/e2e-admin.mjs  # admin login + launch gate on a second, fork-less server (port 5510)
+node scripts/slop-lint.mjs  # design lint of every built page
+node scripts/secret-scan.mjs [--history]
 node scripts/shots.mjs   # screenshots of every page at 1440 and 390 into shots/, fails on console errors or horizontal scroll
 ```
 
-Forge tests include: post locks ETH and pays the 1% reserve fee; pledge above balance reverts; wrong poster reverts;
+Forge tests (29) include: post locks ETH and pays the 1% reserve fee; pledge above balance reverts; wrong poster reverts;
 dev keeps the bag so slash reverts; dev sells part so slash buys on the curve and burns; slash after graduation buys on
 the v4 pool and burns; a big bond that graduates the coin mid-buy; min-out protection; release after the date;
-reentrancy on release; a live recent coin end to end.
+reentrancy on release; dust ETH left in the burner cannot block a slash; a live recent coin end to end.
 
 ## CLI
 
@@ -87,7 +91,9 @@ docs/            forge output and gas report shown on /verify
 
 - The bond watches **only the wallet that posted it**. A dev who holds the coin in other wallets is not covered.
 - A slash is a market buy, so it can be **sandwiched**. The caller sets `minBurned`; the server quotes the slash with
-  an `eth_call` and sets min-out to 97% of that quote. Below it the slash reverts and can be retried.
+  an `eth_call` and sets min-out to 97% of that quote. But the caller chooses `minBurned`, so a dev who broke the
+  pledge could buy, slash with min-out 0 and sell in one transaction and win back part of the bond (AUDIT-1.md, H2).
+  A cross-block reference price is required before any on-chain deployment.
 - A bond is a signal from an honest dev. It is not a guarantee and it pays nobody back.
 - The research number is aggregate only (share of recent Pons dev wallets that sold within 1 h / 24 h, median time
   to first sale). There is deliberately no per-coin score and no scanner.

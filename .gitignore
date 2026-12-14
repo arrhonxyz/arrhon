@@ -39,3 +39,5 @@ run-all.ps1
 run-all.log
 run-build.cmd
 run-build.log
+shots/vs-nulith/
+docs/lighthouse/*.json

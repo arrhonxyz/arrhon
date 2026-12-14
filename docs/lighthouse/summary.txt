@@ -1,0 +1,7 @@
+# Lighthouse 12, Playwright Chromium headless, against npm start on 127.0.0.1:5500
+home desktop: performance 100, accessibility 97, best-practices 100, seo 100 | LCP 0.7 s TBT 0 ms CLS 0.003 | cpu x1 | 2026-12-14T23:34:43.123Z
+home mobile: performance 93, accessibility 100 | LCP 2.9 s TBT 30 ms CLS 0.002 | cpu x4 | 2026-12-14T23:36:52.061Z
+app desktop: performance 100, accessibility 96, best-practices 100, seo 100 | LCP 0.6 s TBT 0 ms CLS 0.003 | cpu x1 | 2026-12-14T23:35:19.690Z
+app mobile: performance 97, accessibility 96, best-practices 100, seo 100 | LCP 2.3 s TBT 0 ms CLS 0.002 | cpu x4 | 2026-12-14T23:35:35.131Z
+bonds desktop: performance 100, accessibility 96, best-practices 100, seo 100 | LCP 0.6 s TBT 0 ms CLS 0.022 | cpu x1 | 2026-12-14T23:35:50.631Z
+bonds mobile: performance 98, accessibility 100 | LCP 2.3 s TBT 0 ms CLS 0.015 | cpu x4 | 2026-12-14T23:36:38.689Z

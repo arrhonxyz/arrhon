@@ -90,3 +90,40 @@ test("limiter: blocks after max in the window", () => {
   assert.deepEqual([1, 2, 3, 4].map(() => l.take("ip")), [true, true, true, false]);
   assert.equal(l.take("other"), true);
 });
+
+// ---------------------------------------------------------------- AUDIT 1 regressions
+import { startProxy } from "../server/proxy.mjs";
+import { createRpc, RpcError } from "../cli/lib/rpc.mjs";
+
+test("audit1: the read-only proxy refuses any request that carries a browser Origin", async () => {
+  const { server } = await startProxy({ port: 0, upstream: "http://127.0.0.1:9" });
+  const { port } = server.address();
+  try {
+    const r = await fetch(`http://127.0.0.1:${port}`, { method: "POST", headers: { "content-type": "application/json", origin: "https://evil.example" }, body: JSON.stringify({ id: 1, method: "eth_chainId" }) });
+    assert.equal(r.status, 403);
+  } finally {
+    server.close();
+  }
+});
+
+test("audit1: read-only RPC client allows only listed read methods", async () => {
+  const rpc = createRpc("http://127.0.0.1:9", { readOnly: true, retries: 0, timeoutMs: 500 });
+  for (const m of ["eth_signTypedData_v4", "eth_sendRawTransactionConditional", "anvil_setBalance", "debug_traceCall", "wallet_sendCalls"]) {
+    await assert.rejects(rpc.call(m), (e) => e instanceof RpcError && /read-only/.test(e.message), m);
+  }
+});
+
+test("audit1: unlockAt outside a sane unix range is a 400, not a 500", () => {
+  const base = { token: "0x" + "1".repeat(40), eth: "0.5", pledgePct: 100 };
+  for (const unlockAt of [-1, 2 ** 41, 1.5]) assert.throws(() => validatePost({ ...base, unlockAt }), UserError);
+});
+
+test("audit1: a malformed SESSION_SECRET does not become a weak HMAC key", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "arrhon-admin-"));
+  const env = { ADMIN_HASH: hashOf("pw-123456"), SESSION_SECRET: "short" };
+  const a = createAdmin({ dataDir: dir, env });
+  const b = createAdmin({ dataDir: dir, env });
+  const cookie = a.login("1.1.1.1", "pw-123456").setCookie.split(";")[0];
+  assert.equal(a.valid(cookie), true);
+  assert.equal(b.valid(cookie), false, "two instances with the same bad secret must not share a predictable key");
+});
