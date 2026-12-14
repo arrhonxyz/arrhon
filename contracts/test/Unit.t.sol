@@ -126,7 +126,7 @@ contract UnitTest is Test {
     function test_post_unknownCoinReverts() public {
         MockCoin other = new MockCoin();
         vm.prank(dev);
-        vm.expectRevert(abi.encodeWithSelector(ArrhonBond.NotTheDev.selector, dev, address(0)));
+        vm.expectRevert(abi.encodeWithSelector(ArrhonBond.NoBurnRoute.selector, address(other)));
         bond.post{value: 1 ether}(address(other), 1, unlockAt);
     }
 

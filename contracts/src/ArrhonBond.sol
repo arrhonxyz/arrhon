@@ -45,6 +45,7 @@ contract ArrhonBond {
     error BondTooSmall(uint256 sent, uint256 min);
     error BadUnlock(uint256 unlockAt);
     error ZeroPledge();
+    error NoBurnRoute(address token);
     error NotTheDev(address caller, address dev);
     error PledgeAboveBalance(uint256 pledge, uint256 balance);
     error UnknownBond(uint256 id);
@@ -83,6 +84,7 @@ contract ArrhonBond {
         if (msg.value < MIN_BOND) revert BondTooSmall(msg.value, MIN_BOND);
         if (pledge == 0) revert ZeroPledge();
         if (unlockAt < block.timestamp + MIN_LOCK || unlockAt > block.timestamp + MAX_LOCK) revert BadUnlock(unlockAt);
+        if (burner.route(token) == 0) revert NoBurnRoute(token);
         address dev = burner.devOf(token);
         if (dev == address(0) || msg.sender != dev) revert NotTheDev(msg.sender, dev);
         uint256 balance = IERC20(token).balanceOf(msg.sender);

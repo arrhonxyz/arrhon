@@ -112,6 +112,20 @@ contract ForkTest is Test {
         assertEq(address(burner).balance, 0, "burner keeps nothing");
     }
 
+    function test_slash_dustInBurnerCannotBlockCurveSlash() public {
+        uint256 id = _post(1 ether, bag);
+        vm.deal(address(this), 1);
+        (bool ok,) = address(burner).call{value: 1}(""); // anyone can leave dust in the burner
+        assertTrue(ok);
+        _pass(600);
+        vm.prank(dev);
+        IPonsCurveFull(curve).sell(bag / 10, 0, dev);
+        vm.prank(keeper);
+        uint256 burned = bond.slash(id, 1);
+        assertGt(burned, 0, "slash still burns on the curve");
+        assertEq(address(burner).balance, 1, "dust stays put, it is never spent");
+    }
+
     function test_slash_devKeepsBag_reverts() public {
         uint256 id = _post(1 ether, bag);
         _pass(3600);

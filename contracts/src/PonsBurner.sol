@@ -66,13 +66,16 @@ contract PonsBurner is IBurner {
         if (l.pairToken != address(0)) revert NotEthPaired(token);
 
         uint256 before = IERC20(token).balanceOf(DEAD);
+        // only spend what this call brought: ETH donated or forced in earlier must not change the route
+        uint256 held = address(this).balance - msg.value;
         uint8 used = ROUTE_POOL;
         if (fromCurveFactory && !IPonsCurve(l.curve).graduated()) {
             used = ROUTE_CURVE;
             IPonsCurve(l.curve).buy{value: msg.value}(msg.value, 0, DEAD);
         }
-        uint256 rest = address(this).balance;
-        if (rest > 0) {
+        uint256 rest = address(this).balance - held;
+        // after a curve buy, a refund only goes to the pool if that buy really graduated the coin
+        if (rest > 0 && (used == ROUTE_POOL || IPonsCurve(l.curve).graduated())) {
             // a curve coin that graduated stays in phase 1 until someone opens its pool (permissionless on Pons)
             if (fromCurveFactory && curveFactory.getLaunchedToken(token).phase == PHASE_SWEPT) {
                 curveFactory.createGraduatedPool(token);
