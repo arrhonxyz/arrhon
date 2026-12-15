@@ -31,11 +31,11 @@ html, body { overflow-x: clip; }
     radial-gradient(34% 48% at var(--mx) var(--my), rgba(120, 140, 255, .11), transparent 72%),
     radial-gradient(24% 34% at calc(var(--mx) + 7%) calc(var(--my) + 8%), rgba(255, 120, 200, .06), transparent 72%),
     radial-gradient(70% 90% at 28% 55%, #121318 0%, #09090b 60%, #070708 100%); }
-/* only the background follows the pointer: a soft light plus a dot field that shows around the cursor and drifts */
-.v3-hero::before { content: ""; position: absolute; inset: -40px; pointer-events: none; background-image: radial-gradient(rgba(236, 233, 228, .16) 1px, transparent 1.3px); background-size: 26px 26px; transform: translate3d(var(--px), var(--py), 0); -webkit-mask-image: radial-gradient(26% 36% at var(--mx) var(--my), #000, transparent 75%); mask-image: radial-gradient(26% 36% at var(--mx) var(--my), #000, transparent 75%); }
+/* only the background follows the pointer: a soft light (CSS) and the glitching star field (stars.js) */
+.v3-stars { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 .hero-grid {  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 4vw, 72px); min-height: 100svh; padding-top: 64px; padding-bottom: 40px; }
 /* the art fills the full height of page 0 on the left edge, uncropped (its own aspect) */
-.v3-hero .head { position: absolute; left: 0; top: 0; bottom: 0; height: 100%; margin: 0; aspect-ratio: 900 / 1199; max-width: 56vw; z-index: 0; }
+.v3-hero .head { position: absolute; left: 0; top: 0; bottom: 0; height: 100%; margin: 0; aspect-ratio: 900 / 1199; max-width: 56vw; }
 .v3-hero .copy { grid-column: 2; position: relative; z-index: 1; }
 /* the art itself, like the first version: screen-blended so its black melts into the stage, edges feathered
    (the source is cropped bottom-left), an occasional slice glitch; the scene only takes over once you scroll */
