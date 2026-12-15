@@ -6,7 +6,7 @@ import path from "node:path";
 import { CONFIG, ROOT } from "./server/env.mjs";
 import { startProxy } from "./server/proxy.mjs";
 import { startAnvil, stopAnvil, deploy, forkState, pickDemoCoins, STALE_FORK } from "./server/fork.mjs";
-import { listBonds, getBond, postBond, moveBag, checkBond, releaseBond, UserError } from "./server/bonds.mjs";
+import { listBonds, getBond, postBond, moveBag, checkBond, releaseBond, pqDemoPost, pqRelease, UserError } from "./server/bonds.mjs";
 
 // GET /api/bonds costs ~5 fork calls per bond: share one in-flight read and reuse it for 2 s (AUDIT 2 A-5)
 const bondsCache = { at: 0, p: null };
@@ -280,6 +280,17 @@ async function api(req, res, url) {
     if (mm[2] === "move") return json(res, 200, await moveBag(id, body.pct === undefined ? 25 : body.pct));
     if (mm[2] === "check") return json(res, 200, await checkBond(id));
     return json(res, 200, await releaseBond(id));
+  }
+
+  // post-quantum release key demo (home page): the browser holds the WOTS+ seed, the server only relays to the fork
+  if (m === "POST" && p.startsWith("/api/pq/")) res.on("finish", () => { bondsCache.p = null; });
+  if (m === "POST" && p === "/api/pq/post") {
+    forkReady();
+    return json(res, 200, await pqDemoPost(await readJson(req, 2048), getDemoCoins));
+  }
+  if (m === "POST" && (mm = /^\/api\/pq\/release\/(\d+)$/.exec(p))) {
+    forkReady();
+    return json(res, 200, await pqRelease(idOf(mm[1]), await readJson(req, 16384)));
   }
 
   // admin

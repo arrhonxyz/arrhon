@@ -5,6 +5,8 @@ import {
   abis, actor, coinInfo, D, DEAD, decodeLogs, ERC20, CURVE, explainError, KEEPER, PONS, readCall, sendTx, serial, setBalance,
 } from "./fork.mjs";
 import { fork } from "./chain.mjs";
+import { assertFork } from "./fork.mjs";
+import { SIG_BYTES } from "./wots.mjs";
 
 const STATUS = ["none", "holding", "slashed", "released"];
 const ROUTES = ["none", "Pons curve", "Uniswap v4 pool"];
@@ -21,6 +23,7 @@ export class UserError extends Error {
   }
 }
 
+const isB32 = (h) => typeof h === "string" && /^0x[0-9a-fA-F]{64}$/.test(h);
 const isAddr = (a) => typeof a === "string" && /^0x[0-9a-fA-F]{40}$/.test(a);
 const nowOnFork = async () => Number((await fork.call("eth_getBlockByNumber", ["latest", false])).timestamp);
 const coins = new Map(); // token -> coin info (symbol, decimals, dev), refreshed on demand
@@ -36,7 +39,7 @@ async function coin(token) {
   return coins.get(key);
 }
 
-function shapeBond(id, b, chk, c, now) {
+function shapeBond(id, b, chk, c, now, pq) {
   return {
     id,
     dev: b.dev,
@@ -52,6 +55,7 @@ function shapeBond(id, b, chk, c, now) {
     status: STATUS[Number(b.status)],
     slashable: chk[0],
     lastTrace: traces.get(id) || null,
+    pq: pq && !/^0x0{64}$/.test(pq.key) ? { key: pq.key, nonce: Number(pq.nonce) } : null,
     network: "local fork demo",
   };
 }
@@ -60,13 +64,15 @@ export async function getBond(id) {
   const A = abis();
   const count = Number(await readCall(D().bond, A.bond.abi, "bondCount"));
   if (!Number.isInteger(id) || id < 0 || id >= count) throw new UserError("no bond with that id", 404);
-  const [b, chk, now] = await Promise.all([
+  const [b, chk, now, key, nonce] = await Promise.all([
     readCall(D().bond, A.bond.abi, "getBond", [BigInt(id)]),
     readCall(D().bond, A.bond.abi, "check", [BigInt(id)]),
     nowOnFork(),
+    readCall(D().bond, A.bond.abi, "pqKeyOf", [BigInt(id)]),
+    readCall(D().bond, A.bond.abi, "pqNonceOf", [BigInt(id)]),
   ]);
   const c = await coin(b.token).catch(() => null);
-  return shapeBond(id, b, chk, c, now);
+  return shapeBond(id, b, chk, c, now, { key, nonce });
 }
 
 export async function listBonds() {
@@ -98,7 +104,9 @@ export function validatePost(input) {
   const hasPct = input.pledgePct !== undefined;
   if (hasPct && !(Number.isInteger(input.pledgePct) && input.pledgePct >= 1 && input.pledgePct <= 100)) throw new UserError("pledgePct: 1 to 100");
   if (!hasPct && (typeof input.pledge !== "string" || !/^\d{1,30}(\.\d{1,18})?$/.test(input.pledge))) throw new UserError("pledge: a decimal token amount");
-  return { token, wei, unlockAt, pledgePct: hasPct ? input.pledgePct : null, pledge: hasPct ? null : input.pledge };
+  const pqKey = input.pqKey === undefined || input.pqKey === null ? null : input.pqKey;
+  if (pqKey !== null && !(isB32(pqKey) && !/^0x0{64}$/.test(pqKey))) throw new UserError("pqKey: a non-zero 32-byte hex key hash (0x + 64 hex)");
+  return { token, wei, unlockAt, pledgePct: hasPct ? input.pledgePct : null, pledge: hasPct ? null : input.pledge, pqKey };
 }
 
 export function postBond(input) {
@@ -112,13 +120,15 @@ export function postBond(input) {
     // the impersonated dev gets the ETH on the fork only (setBalance is an anvil cheat, refused anywhere else)
     const ethNow = BigInt(await fork.call("eth_getBalance", [c.dev, "latest"]));
     await setBalance(c.dev, ethNow + v.wei + parseEther("0.05"));
-    const data = encodeFunctionData({ abi: A.bond.abi, functionName: "post", args: [v.token, pledge, BigInt(v.unlockAt)] });
+    const data = v.pqKey
+      ? encodeFunctionData({ abi: A.bond.abi, functionName: "postPQ", args: [v.token, pledge, BigInt(v.unlockAt), v.pqKey] })
+      : encodeFunctionData({ abi: A.bond.abi, functionName: "post", args: [v.token, pledge, BigInt(v.unlockAt)] });
     try {
       const r = await sendTx({ from: c.dev, to: D().bond, data, value: v.wei });
       const events = decodeLogs(r);
       const posted = events.find((e) => e.event === "Posted");
       const id = Number(posted.args.id);
-      const trace = { kind: "post", tx: r.transactionHash, block: Number(r.blockNumber), gasUsed: Number(r.gasUsed), events, devBalance: formatUnits(balance, c.decimals) };
+      const trace = { kind: v.pqKey ? "postPQ" : "post", tx: r.transactionHash, block: Number(r.blockNumber), gasUsed: Number(r.gasUsed), events, devBalance: formatUnits(balance, c.decimals) };
       traces.set(id, trace);
       return { id, bond: await getBond(id), trace, impersonated: c.dev, note: "local fork demo: the coin's real deployer is impersonated on the fork; nothing is sent to Robinhood Chain" };
     } catch (e) {
@@ -225,3 +235,66 @@ export function releaseBond(id) {
 }
 
 export const coinForDemo = coin;
+
+// ------------------------------------------------------------------ post-quantum release key (WOTS+)
+
+/**
+ * Demo setup for the home page: post a small PQ bond on a recent real Pons coin (its deployer impersonated on the fork)
+ * with the key hash the browser generated, then move the FORK clock past the 1 hour minimum lock so it can be released.
+ * Returns what the browser needs to sign: chain id, bond contract, bond id, key nonce, and the contract's own digest.
+ */
+export async function pqDemoPost(input, demoCoins) {
+  const { pqKey, recipient } = input || {};
+  if (!isB32(pqKey) || /^0x0{64}$/.test(pqKey)) throw new UserError("pqKey: a non-zero 32-byte hex key hash");
+  if (!isAddr(recipient) || /^0x0{40}$/.test(recipient)) throw new UserError("recipient: a non-zero 0x address");
+  const coins = await demoCoins();
+  if (!coins.length) throw new UserError("no recent Pons coin with a dev bag is readable on the fork right now", 503);
+  // the fork's block clock is not the wall clock (it starts from the forked block's time): take the later of the two,
+  // add the 1 hour minimum lock and a margin, then set the next block's time just past the unlock date
+  const now = Math.max(await nowOnFork(), Math.floor(Date.now() / 1000));
+  const unlockAt = now + 3600 + 300;
+  const r = await postBond({ token: coins[0].token, eth: "0.01", pledgePct: 50, unlockAt, pqKey });
+  const before = await nowOnFork();
+  const warp = await serial(async () => {
+    await assertFork();
+    await fork.call("evm_setNextBlockTimestamp", ["0x" + (unlockAt + 1).toString(16)]);
+    await fork.call("evm_mine", []);
+    return nowOnFork();
+  });
+  const A = abis();
+  const digest = await readCall(D().bond, A.bond.abi, "pqReleaseDigest", [BigInt(r.id), recipient]);
+  return {
+    id: r.id, chainId: Number(await fork.call("eth_chainId")), bondContract: D().bond, nonce: 0, recipient, digest,
+    bond: await getBond(r.id), postTx: r.trace.tx, postGas: r.trace.gasUsed, impersonated: r.impersonated,
+    forkClock: { unlockAt, now: warp, movedSeconds: warp - before },
+    note: "local fork demo: the coin's real deployer posted this bond on the fork (impersonated), and the fork clock was moved just past the unlock date (the minimum lock is 1 hour). Nothing is sent to Robinhood Chain.",
+  };
+}
+
+/** releasePQ on the fork: simulated first; sent by the KEEPER wallet (an ECDSA wallet that only pays gas). */
+export function pqRelease(id, input) {
+  const { recipient, pubSeed, sig } = input || {};
+  if (!isAddr(recipient)) throw new UserError("recipient: a 0x address");
+  if (!isB32(pubSeed)) throw new UserError("pubSeed: 32-byte hex");
+  if (!Array.isArray(sig) || sig.length !== 67 || !sig.every(isB32)) throw new UserError("sig: 67 values of 32-byte hex (2,144 bytes)");
+  return serial(async () => {
+    const A = abis();
+    const b = await getBond(id);
+    const data = encodeFunctionData({ abi: A.bond.abi, functionName: "releasePQ", args: [BigInt(id), recipient, pubSeed, sig] });
+    try {
+      await fork.call("eth_call", [{ from: KEEPER, to: D().bond, data }, "latest"]);
+    } catch (e) {
+      return { released: false, sent: false, reason: explainError(e), bond: b };
+    }
+    const before = BigInt(await fork.call("eth_getBalance", [recipient, "latest"]));
+    const r = await sendTx({ from: KEEPER, to: D().bond, data });
+    const after = BigInt(await fork.call("eth_getBalance", [recipient, "latest"]));
+    const trace = {
+      kind: "releasePQ", tx: r.transactionHash, block: Number(r.blockNumber), gasUsed: Number(r.gasUsed), submitter: KEEPER,
+      calldataBytes: (data.length - 2) / 2, signatureBytes: SIG_BYTES, recipient,
+      recipientBefore: formatEther(before), recipientAfter: formatEther(after), recipientGot: formatEther(after - before), events: decodeLogs(r),
+    };
+    traces.set(id, trace);
+    return { released: true, sent: true, trace, bond: await getBond(id) };
+  });
+}
