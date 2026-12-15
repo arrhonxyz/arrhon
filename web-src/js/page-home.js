@@ -39,6 +39,21 @@ if (reduced()) {
     gsap.ticker.lagSmoothing(0);
   }
 
+  // the hero background (light + dot field) follows the pointer; the art and the 3D scene do not
+  const hero = $(".v3-hero");
+  if (matchMedia("(pointer: fine)").matches) {
+    const m = { x: .3, y: .5, tx: .3, ty: .5 };
+    hero.addEventListener("pointermove", (e) => { const r = hero.getBoundingClientRect(); m.tx = (e.clientX - r.left) / r.width; m.ty = (e.clientY - r.top) / r.height; }, { passive: true });
+    gsap.ticker.add(() => {
+      if (Math.abs(m.tx - m.x) + Math.abs(m.ty - m.y) < .0005) return;
+      m.x += (m.tx - m.x) * .08; m.y += (m.ty - m.y) * .08;
+      hero.style.setProperty("--mx", `${(m.x * 100).toFixed(2)}%`);
+      hero.style.setProperty("--my", `${(m.y * 100).toFixed(2)}%`);
+      hero.style.setProperty("--px", `${((m.x - .5) * -24).toFixed(1)}px`);
+      hero.style.setProperty("--py", `${((m.y - .5) * -16).toFixed(1)}px`);
+    });
+  }
+
   // one orchestrated intro: the hero copy settles in
   gsap.from(".v3-hero .copy > *", { y: 26, opacity: 0, duration: 1.1, stagger: .08, ease: "expo.out", delay: .15 });
 

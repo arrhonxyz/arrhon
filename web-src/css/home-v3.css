@@ -26,11 +26,36 @@ html, body { overflow-x: clip; }
 .scene3d { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 40; display: block; }
 
 /* 0. HERO: sticky, so page 1 slides up over it */
-.v3-hero { position: sticky; top: 0; z-index: 0; min-height: 100svh; background: radial-gradient(70% 90% at 28% 55%, #121318 0%, #09090b 60%, #070708 100%); color: #ece9e4; overflow: hidden; }
-.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 4vw, 72px); min-height: 100svh; padding-top: 64px; padding-bottom: 40px; }
-.v3-hero .head { margin: 0 0 6svh; justify-self: end; height: min(70svh, 720px); aspect-ratio: 900 / 1199; position: relative; }
-.v3-hero .head img { display: block; width: 100%; height: 100%; object-fit: contain; -webkit-mask-image: radial-gradient(75% 70% at 55% 45%, #000 55%, transparent 100%); mask-image: radial-gradient(75% 70% at 55% 45%, #000 55%, transparent 100%); }
-.gl-on .v3-hero .head img { visibility: hidden; }
+.v3-hero { --mx: 30%; --my: 50%; --px: 0px; --py: 0px; position: sticky; top: 0; z-index: 0; min-height: 100svh; color: #ece9e4; overflow: hidden;
+  background:
+    radial-gradient(34% 48% at var(--mx) var(--my), rgba(120, 140, 255, .11), transparent 72%),
+    radial-gradient(24% 34% at calc(var(--mx) + 7%) calc(var(--my) + 8%), rgba(255, 120, 200, .06), transparent 72%),
+    radial-gradient(70% 90% at 28% 55%, #121318 0%, #09090b 60%, #070708 100%); }
+/* only the background follows the pointer: a soft light plus a dot field that shows around the cursor and drifts */
+.v3-hero::before { content: ""; position: absolute; inset: -40px; pointer-events: none; background-image: radial-gradient(rgba(236, 233, 228, .16) 1px, transparent 1.3px); background-size: 26px 26px; transform: translate3d(var(--px), var(--py), 0); -webkit-mask-image: radial-gradient(26% 36% at var(--mx) var(--my), #000, transparent 75%); mask-image: radial-gradient(26% 36% at var(--mx) var(--my), #000, transparent 75%); }
+.hero-grid {  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 4vw, 72px); min-height: 100svh; padding-top: 64px; padding-bottom: 40px; }
+/* the art fills the full height of page 0 on the left edge, uncropped (its own aspect) */
+.v3-hero .head { position: absolute; left: 0; top: 0; bottom: 0; height: 100%; margin: 0; aspect-ratio: 900 / 1199; max-width: 56vw; z-index: 0; }
+.v3-hero .copy { grid-column: 2; position: relative; z-index: 1; }
+/* the art itself, like the first version: screen-blended so its black melts into the stage, edges feathered
+   (the source is cropped bottom-left), an occasional slice glitch; the scene only takes over once you scroll */
+.v3-hero .head { opacity: var(--head-op, 1); }
+.v3-hero .head img, .v3-hero .head::before, .v3-hero .head::after { -webkit-mask-image: linear-gradient(270deg, transparent 0%, #000 14%); mask-image: linear-gradient(270deg, transparent 0%, #000 14%); }
+.v3-hero .head img { display: block; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: screen; }
+.v3-hero .head::before, .v3-hero .head::after { content: ""; position: absolute; inset: 0; background: url(/art/head.webp) center / contain no-repeat; mix-blend-mode: screen; opacity: 0; pointer-events: none; }
+.v3-hero .head::before { animation: slice-a 4.2s steps(1) infinite; filter: hue-rotate(-40deg) saturate(1.5); }
+.v3-hero .head::after { animation: slice-b 5.3s steps(1) infinite; filter: hue-rotate(60deg) saturate(1.3); }
+@keyframes slice-a {
+  0%, 90%, 100% { opacity: 0; transform: none; clip-path: inset(0 0 0 0); }
+  91% { opacity: .85; transform: translateX(-10px); clip-path: inset(24% 0 63% 0); }
+  93% { opacity: .85; transform: translateX(12px); clip-path: inset(44% 0 44% 0); }
+  95% { opacity: .7; transform: translateX(-6px); clip-path: inset(30% 0 62% 0); }
+}
+@keyframes slice-b {
+  0%, 86%, 100% { opacity: 0; transform: none; clip-path: inset(0 0 0 0); }
+  87% { opacity: .75; transform: translateX(9px); clip-path: inset(36% 0 52% 0); }
+  89% { opacity: .75; transform: translateX(-14px); clip-path: inset(50% 0 40% 0); }
+}
 .v3-hero .copy { max-width: 520px; }
 .v3-hero h1 { font-size: clamp(3.6rem, 7.4vw, 7rem); line-height: .9; letter-spacing: -.01em; text-transform: uppercase; color: #f3f0ea; }
 .v3-hero .tagline { margin: 20px 0 0; font: 400 clamp(1.25rem, 2vw, 1.7rem)/1.2 var(--serif); color: #cbc5b9; }
@@ -118,8 +143,10 @@ html, body { overflow-x: clip; }
 .orbits-l { left: 0; } .orbits-r { right: 0; }
 
 @media (max-width: 980px) {
-  .hero-grid { grid-template-columns: 1fr; gap: 0; padding-top: 70px; align-content: start; }
-  .v3-hero .head { height: 52svh; }
+  .hero-grid { grid-template-columns: 1fr; gap: 0; padding-top: 56svh; align-content: start; }
+  .v3-hero .head { height: 62svh; bottom: auto; left: 50%; transform: translateX(-50%); max-width: none; }
+  .v3-hero .head img, .v3-hero .head::before, .v3-hero .head::after { -webkit-mask-image: linear-gradient(0deg, transparent 0%, #000 22%); mask-image: linear-gradient(0deg, transparent 0%, #000 22%); }
+  .v3-hero .copy { grid-column: 1; }
   .v3-hero .copy { padding-bottom: 40px; }
   .v3-problem { border-radius: 28px 28px 0 0; padding-top: 80px; }
   .v3-problem .wrap { grid-template-columns: 1fr; }
@@ -138,5 +165,6 @@ html, body { overflow-x: clip; }
 }
 @media (prefers-reduced-motion: reduce) {
   .v3-hero { position: relative; }
+  .v3-hero .head::before, .v3-hero .head::after { animation: none; }
   .live-chip .pulse { animation: none; }
 }

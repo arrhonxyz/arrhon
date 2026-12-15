@@ -110,6 +110,7 @@ void main(){
   vBlur = 0.;
   gl_PointSize = uCell * uPR * (${CAM_Z.toFixed(1)} / -mv.z);
   vAlpha = aRand.z * mix(1., clamp(dissolve, 0., 1.) * (1. - smoothstep(.25, 1., k) * .92), 1. - e);
+  vAlpha *= smoothstep(.01, .09, uMorph);   // at rest the page shows the art itself; points take over on scroll
   vColor = mix(aColor, vec3(.42, .9, 1.), on * .35);
   vE = e;
   vAlpha *= 1. - smoothstep(.9, 1., uMorph);
@@ -260,9 +261,6 @@ export function mountScene({ canvas, img, anchors, state }) {
   resize();
   addEventListener("resize", resize, { passive: true });
 
-  // pointer: camera parallax (real depth: near dust slides, the face barely moves) + a little cloud yaw
-  const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
-  if (matchMedia("(pointer: fine)").matches) addEventListener("pointermove", (e) => { ptr.tx = e.clientX / innerWidth - .5; ptr.ty = e.clientY / innerHeight - .5; }, { passive: true });
 
   const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3(), tmpC = new THREE.Vector3();
   const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -273,16 +271,14 @@ export function mountScene({ canvas, img, anchors, state }) {
   function frame(now) {
     raf = requestAnimationFrame(frame);
     if (!state.active || document.hidden) return;
-    const moving = state.dirty || Math.abs(ptr.tx - ptr.x) + Math.abs(ptr.ty - ptr.y) > .002;
+    const moving = state.dirty;
     if (!moving && now - last < 33) return;      // idle: 30 fps
     state.dirty = false;
     const dt = Math.min((now - last) / 1000, .1);
     last = now;
     const t = (now - t0) / 1000;
 
-    ptr.x += (ptr.tx - ptr.x) * .06; ptr.y += (ptr.ty - ptr.y) * .06;
-    camera.position.set(ptr.x * .5, -ptr.y * .3, CAM_Z);
-    camera.lookAt(camera.position.x * .15, camera.position.y * .15, 0);
+    // nothing in the scene follows the pointer (owner): fixed camera
 
     if (t > nextGlitch) { glitch = .6 + Math.random() * .4; nextGlitch = t + 1.8 + Math.random() * 3.2; }
     glitch = Math.max(0, glitch - dt * 2.6);
@@ -304,8 +300,9 @@ export function mountScene({ canvas, img, anchors, state }) {
     hu.uSphereR.value = sr.width * .36 * upp;
     hu.uMorph.value = state.morph;
     hu.uTime.value = t; hu.uGlitch.value = glitch;
-    hu.uYaw.value = ptr.x * .22 + Math.sin(t * .3) * .05; hu.uPitch.value = ptr.y * .12 + Math.sin(t * .23) * .02;
-    headPts.visible = state.morph < .999;
+    hu.uYaw.value = 0; hu.uPitch.value = 0;
+    headPts.visible = state.morph > .005 && state.morph < .999;
+    anchors.head.style.setProperty("--head-op", String(1 - smooth(.02, .12, state.morph)));
 
     du.uTime.value = t;
     du.uFade.value = 1 - smooth(0, .35, state.morph);
@@ -320,8 +317,8 @@ export function mountScene({ canvas, img, anchors, state }) {
     liquid.position.set(q * q * tmpA.x + 2 * q * p * ctrlX + p * p * tmpB.x, q * q * tmpA.y + 2 * q * p * ctrlY + p * p * tmpB.y, 0);
     const r0 = sr.width * .36 * upp, r1 = cr.width * .46 * upp;
     liquid.scale.setScalar((r0 + (r1 - r0) * p) * (1 - .38 * Math.sin(Math.PI * p)));
-    liquid.rotation.y = t * (.12 + p * .25) + ptr.x * .6;
-    liquid.rotation.x = Math.sin(t * .2) * .15 + ptr.y * .4;
+    liquid.rotation.y = t * (.12 + p * .25);
+    liquid.rotation.x = Math.sin(t * .2) * .15;
     lu.uTime.value = t;
     lu.uLiquid.value = .03 + p * .3;
     lu.uAlpha.value = smooth(0, .1, state.travel) * (1 - state.leave) * (state.morph >= .98 ? 1 : 0);
