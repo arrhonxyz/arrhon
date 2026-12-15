@@ -6,6 +6,7 @@ import "./Pons.sol";
 import {ArrhonBond} from "../src/ArrhonBond.sol";
 import {Reserve} from "../src/Reserve.sol";
 import {PonsBurner} from "../src/PonsBurner.sol";
+import {PQKeys} from "./PQKeys.sol";
 
 /// Fork tests against the real Pons contracts on Robinhood Chain (chain 4663). Each test launches a real coin through
 /// the real Pons curve factory on the fork, the dev buys a bag on the real curve, then posts a bond.
@@ -263,5 +264,68 @@ contract ForkTest is Test {
         uint256 burned = bond.slash(id, 1);
         assertEq(IERC20Full(coin).balanceOf(DEAD) - deadBefore, burned);
         assertGt(burned, 0);
+    }
+
+    // ------------------------------------------------------------------ post-quantum release key (real Pons coin)
+
+    function test_pq_realPonsCoin_releaseWithWotsSignature() public {
+        bytes32 seed = keccak256("arrhon fork pq");
+        vm.prank(dev);
+        uint256 id = bond.postPQ{value: 1 ether}(token, bag, unlockAt, PQKeys.keyOf(seed, 0));
+        address cold = makeAddr("cold");
+        vm.warp(unlockAt);
+        vm.prank(dev);
+        vm.expectRevert(abi.encodeWithSelector(ArrhonBond.PQKeyRequired.selector, id));
+        bond.release(id);
+        bytes32[67] memory sig = PQKeys.sign(seed, 0, bond.pqReleaseDigest(id, cold));
+        bytes32 ps = PQKeys.pubSeedOf(seed, 0);
+        uint256 g = gasleft();
+        vm.prank(keeper);
+        bond.releasePQ(id, cold, ps, sig);
+        console.log("fork gas releasePQ", g - gasleft());
+        assertEq(cold.balance, 0.99 ether);
+        vm.expectRevert(abi.encodeWithSelector(ArrhonBond.NotHolding.selector, id, ArrhonBond.Status.Released));
+        bond.releasePQ(id, cold, ps, sig);
+    }
+
+    function test_pq_realPonsCoin_slashUnchanged() public {
+        bytes32 seed = keccak256("arrhon fork pq slash");
+        vm.prank(dev);
+        uint256 id = bond.postPQ{value: 1 ether}(token, bag, unlockAt, PQKeys.keyOf(seed, 0));
+        vm.prank(dev);
+        IPonsCurveFull(curve).sell(bag / 3, 0, dev);
+        uint256 deadBefore = IERC20Full(token).balanceOf(DEAD);
+        vm.prank(keeper);
+        uint256 burned = bond.slash(id, 1);
+        assertGt(burned, 0);
+        assertEq(IERC20Full(token).balanceOf(DEAD) - deadBefore, burned);
+    }
+
+    /// Same as test_realRecentCoin_postMoveSlash, with a PQ key: a live coin's real deployer (impersonated on the fork)
+    /// posts a PQ bond, keeps the bag, and after the date a keeper submits the WOTS+ release to a cold address.
+    function test_pq_realRecentCoin_postAndRelease() public {
+        address coin = vm.envOr("ARRHON_REAL_COIN", address(0));
+        if (coin == address(0)) {
+            vm.skip(true);
+            return;
+        }
+        address realDev = burner.devOf(coin);
+        uint256 held = IERC20Full(coin).balanceOf(realDev);
+        bytes32 seed = keccak256("arrhon live coin pq");
+        vm.deal(realDev, 2 ether);
+        uint64 at = uint64(block.timestamp + 1 days);
+        vm.prank(realDev);
+        uint256 id = bond.postPQ{value: 1 ether}(coin, held, at, PQKeys.keyOf(seed, 0));
+        vm.expectRevert(abi.encodeWithSelector(ArrhonBond.StillHolding.selector, held, held));
+        bond.slash(id, 1);
+        address cold = makeAddr("cold.live");
+        bytes32 ps = PQKeys.pubSeedOf(seed, 0);
+        bytes32[67] memory early = PQKeys.sign(seed, 0, bond.pqReleaseDigest(id, cold));
+        vm.expectRevert(abi.encodeWithSelector(ArrhonBond.TooEarly.selector, at));
+        bond.releasePQ(id, cold, ps, early);
+        vm.warp(at);
+        vm.prank(keeper);
+        bond.releasePQ(id, cold, ps, PQKeys.sign(seed, 0, bond.pqReleaseDigest(id, cold)));
+        assertEq(cold.balance, 0.99 ether);
     }
 }
