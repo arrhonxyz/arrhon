@@ -30,8 +30,8 @@ await page.click("[data-slash]");
 await page.waitForFunction(() => /^Slashed/.test(document.querySelector("[data-demo] [data-msg]").textContent) || document.querySelector("[data-demo] [data-msg]").classList.contains("err"), null, { timeout: 180_000 });
 ok("slash buys and burns", /^Slashed/.test(await text("[data-demo] [data-msg]")), await text('[data-t="burn"]'));
 
-// 2. post form on /
-await page.goto(`${SITE}/#post`);
+// 2. post form (lives on /app since the v3 home)
+await page.goto(`${SITE}/app#post`);
 await page.waitForFunction(() => document.querySelectorAll("#recent-coins option").length > 0, null, { timeout: 60_000 });
 await page.fill("#f-eth", "0.2");
 await page.click("[data-post-form] button[type=submit]");
@@ -67,15 +67,28 @@ if (await page.locator("[data-login]:not([hidden])").count()) {
 // 5. every internal link resolves (wrong-password 401 above is expected and not a console error we care about)
 errors.splice(0, errors.length, ...errors.filter((e) => !/status of 401/.test(e)));
 const links = new Set();
-for (const p of ["/", "/app", "/bonds", "/verify", "/status", "/docs", "/manifesto"]) {
+const anchors = new Set();
+for (const p of ["/", "/app", "/bonds", "/verify", "/status", "/docs", "/manifesto", "/admin", "/nope-404"]) {
   await page.goto(SITE + p);
-  for (const href of await page.$$eval("a[href]", (as) => as.map((a) => a.getAttribute("href")))) if (href.startsWith("/")) links.add(href.split("#")[0] || "/");
+  for (const href of await page.$$eval("a[href]", (as) => as.map((a) => a.getAttribute("href")))) {
+    if (href.startsWith("/")) links.add(href.split("#")[0] || "/");
+    if (/^\/[^#]*#./.test(href)) anchors.add(href);
+    else if (href.startsWith("#") && href.length > 1) anchors.add(p + href);
+  }
 }
 for (const l of links) {
   const r = await page.request.get(SITE + l);
   ok(`link ${l}`, r.status() === 200, String(r.status()));
 }
-ok("no console errors", errors.length === 0, errors.join(" | "));
+// every in-page anchor (/#x, /app#post, #main) points at an element that exists
+for (const a of anchors) {
+  const [path, id] = a.split("#");
+  await page.goto(SITE + (path || "/"));
+  ok(`anchor ${a}`, (await page.locator(`[id="${id}"]`).count()) === 1);
+}
+// the deliberate /nope-404 visit logs its own 404 status; anything else counts
+const real = errors.filter((e) => !(/\/nope-404: .*status of 404/.test(e)));
+ok("no console errors", real.length === 0, real.join(" | "));
 await browser.close();
 const failed = results.filter((r) => !r.pass);
 console.log(`${results.length - failed.length}/${results.length} passed`);

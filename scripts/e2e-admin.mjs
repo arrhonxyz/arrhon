@@ -53,6 +53,11 @@ try {
   ok("launched: ticker shown", html.includes("$ARRHON"));
   ok("launched: CA filled from config", (await page.locator("[data-ca]").first().innerText()) === CA);
   ok("launched: buy link set", (await page.locator("[data-buy]").first().getAttribute("href")) === "https://ponsfamily.com/");
+  await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin: SITE });
+  await page.click("[data-copy-ca]");
+  await page.waitForFunction(() => document.querySelector("[data-copy-ca]").textContent === "Copied", null, { timeout: 5_000 }).catch(() => {});
+  const copied = [await page.locator("[data-copy-ca]").first().textContent(), await page.evaluate(() => navigator.clipboard.readText()).catch((e) => String(e))];
+  ok("launched: copy CA button", copied[0] === "Copied" && copied[1] === CA, copied.join(" / "));
 
   await page.goto(`${SITE}/admin`);
   await page.waitForSelector("[data-config]:not([hidden])");
