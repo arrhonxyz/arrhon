@@ -19,8 +19,9 @@ Usage
   arrhon release <id> --fork [--api URL]                the dev takes the bond back after the unlock date
   arrhon --help | --version
 
-Writes only ever go to the local fork behind the Arrhon server (default ${DEFAULT_API}, or ARRHON_API).
-Nothing in this tool can send a transaction to Robinhood Chain.`;
+Write commands are POSTs to an Arrhon server's fork API (default ${DEFAULT_API}, or ARRHON_API / --api);
+that server sends them on its local anvil fork. This tool holds no keys and cannot sign, so nothing in it can send a
+transaction to Robinhood Chain. Only point --api at a server you run or trust.`;
 
 /** Tiny argv parser: positionals + --key value + --flag. */
 export function parseArgs(argv) {
