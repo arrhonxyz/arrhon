@@ -28,7 +28,7 @@ html, body { overflow-x: clip; }
 /* 0. HERO: sticky, so page 1 slides up over it */
 .v3-hero { position: sticky; top: 0; z-index: 0; min-height: 100svh; background: radial-gradient(70% 90% at 28% 55%, #121318 0%, #09090b 60%, #070708 100%); color: #ece9e4; overflow: hidden; }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 4vw, 72px); min-height: 100svh; padding-top: 64px; padding-bottom: 40px; }
-.v3-hero .head { margin: 0; justify-self: center; height: min(78svh, 780px); aspect-ratio: 900 / 1199; position: relative; }
+.v3-hero .head { margin: 0 0 6svh; justify-self: end; height: min(70svh, 720px); aspect-ratio: 900 / 1199; position: relative; }
 .v3-hero .head img { display: block; width: 100%; height: 100%; object-fit: contain; -webkit-mask-image: radial-gradient(75% 70% at 55% 45%, #000 55%, transparent 100%); mask-image: radial-gradient(75% 70% at 55% 45%, #000 55%, transparent 100%); }
 .gl-on .v3-hero .head img { visibility: hidden; }
 .v3-hero .copy { max-width: 520px; }

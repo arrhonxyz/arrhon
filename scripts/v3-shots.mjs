@@ -1,4 +1,4 @@
-// v3 home check: hero, head->sphere morph, sphere landed, sphere travelling to page 2, core, full page, phone.
+﻿// v3 home check: hero, head->sphere morph, sphere landed, sphere travelling to page 2, core, full page, phone.
 // node scripts/v3-shots.mjs   (native scroll in headless; Lenis only smooths wheel input)
 import fs from "node:fs";
 import { launch, SITE } from "./browser.mjs";
@@ -11,7 +11,7 @@ const errors = [];
 async function run(page, tag) {
   page.on("pageerror", (e) => errors.push(`${tag}: ${e.message}`));
   page.on("console", (m) => m.type() === "error" && errors.push(`${tag} console: ${m.text()}`));
-  await page.goto(SITE + "/", { waitUntil: "networkidle" });
+  await page.goto(SITE + "/", { waitUntil: "load", timeout: 60000 });
   await page.mouse.move(500, 380).catch(() => {});
   await page.waitForTimeout(3000);
   await page.screenshot({ path: `${out}/${tag}-0-hero.png` });

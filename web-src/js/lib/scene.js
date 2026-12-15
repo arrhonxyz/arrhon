@@ -45,7 +45,7 @@ function sampleHead(img, cols) {
   const x = c.getContext("2d", { willReadFrequently: true });
   x.drawImage(img, 0, 0, cols, rows);
   const d = x.getImageData(0, 0, cols, rows).data;
-  const head = [], sph = [], col = [], rnd = [];
+  const head = [], sph = [], col = [], rnd = [], uvs = [];
   const aspect = cols / rows;
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
     const k = (j * cols + i) * 4, r = d[k] / 255, g = d[k + 1] / 255, b = d[k + 2] / 255;
@@ -63,13 +63,14 @@ function sampleHead(img, cols) {
     sph.push(s * Math.cos(th), zz, s * Math.sin(th));
     col.push(r, g, b);
     const edge = Math.min(1, Math.min(u, 1 - u) / .1) * Math.min(1, Math.min(v, 1 - v) / .07);
-    rnd.push(Math.random(), j / rows, edge * Math.min(1, .25 + lum * 2.2), Math.random());
+    rnd.push(Math.random(), j / rows, Math.min(1, .25 + lum * 2.2), Math.random());
+    uvs.push(u, v);
   }
-  return { head, sph, col, rnd, rows };
+  return { head, sph, col, rnd, uvs, rows };
 }
 
 const HEAD_VS = /* glsl */ `
-attribute vec3 aHead; attribute vec3 aSphere; attribute vec3 aColor; attribute vec4 aRand;
+attribute vec3 aHead; attribute vec3 aSphere; attribute vec3 aColor; attribute vec4 aRand; attribute vec2 aUV;
 uniform vec3 uHeadPos; uniform float uHeadH; uniform vec3 uSpherePos; uniform float uSphereR;
 uniform float uMorph, uTime, uGlitch, uCell, uPR, uYaw, uPitch;
 varying vec3 vColor; varying float vAlpha; varying float vBlur; varying float vE;
@@ -83,8 +84,15 @@ void main(){
   h = vec3(h.x, cp * h.y - sp * h.z, sp * h.y + cp * h.z);
   // glitch: whole rows jump sideways for a frame or two, tinted like a broken scanline
   float tick = floor(uTime * 12.);
-  float on = step(.955 - uGlitch * .5, hash(aRand.y * 911. + tick)) * (1. - e);
-  h.x += (hash(aRand.y * 37. + tick * 3.1) - .5) * .35 * uHeadH * on;
+  float on = step(.985 - uGlitch * .35, hash(aRand.y * 911. + tick)) * (1. - e);
+  h.x += (hash(aRand.y * 37. + tick * 3.1) - .5) * .07 * uHeadH * on;
+  // the cropped edges of the art (shoulder bottom/left, frame borders) dissolve into drifting particles instead of a cut
+  float kB = smoothstep(.6, 1., aUV.y), kL = smoothstep(.32, 0., aUV.x);
+  float kE = smoothstep(.9, 1., aUV.x) + smoothstep(.08, 0., aUV.y);
+  float k = clamp(max(max(kB, kL), kE), 0., 1.);
+  float drift = fract(uTime * (.03 + aRand.w * .05) + aRand.x);
+  h += vec3((.06 - .1 * aRand.w) * k, -.04 * k - .16 * k * k * drift, (aRand.x - .5) * .3 * k) * uHeadH * (.35 + k);
+  float dissolve = 1. - k * mix(.55, 1., drift) * step(aRand.w, .2 + .8 * (1. - k));
   vec3 head = uHeadPos + h;
   // sphere: slow spin
   float a = uTime * .25;
@@ -101,8 +109,8 @@ void main(){
   // no depth of field: every point stays sharp, depth reads through perspective and rotation only
   vBlur = 0.;
   gl_PointSize = uCell * uPR * (${CAM_Z.toFixed(1)} / -mv.z);
-  vAlpha = aRand.z;
-  vColor = mix(aColor, vec3(.42, .9, 1.), on * .55);
+  vAlpha = aRand.z * mix(1., clamp(dissolve, 0., 1.) * (1. - smoothstep(.25, 1., k) * .92), 1. - e);
+  vColor = mix(aColor, vec3(.42, .9, 1.), on * .35);
   vE = e;
   vAlpha *= 1. - smoothstep(.9, 1., uMorph);
 }`;
@@ -210,6 +218,7 @@ export function mountScene({ canvas, img, anchors, state }) {
   hg.setAttribute("aSphere", new THREE.Float32BufferAttribute(s.sph, 3));
   hg.setAttribute("aColor", new THREE.Float32BufferAttribute(s.col, 3));
   hg.setAttribute("aRand", new THREE.Float32BufferAttribute(s.rnd, 4));
+  hg.setAttribute("aUV", new THREE.Float32BufferAttribute(s.uvs, 2));
   const hu = {
     uHeadPos: { value: new THREE.Vector3() }, uHeadH: { value: 4 }, uSpherePos: { value: new THREE.Vector3() },
     uSphereR: { value: 1 }, uMorph: { value: 0 }, uTime: { value: 0 }, uGlitch: { value: 0 }, uCell: { value: 3 },
@@ -272,7 +281,7 @@ export function mountScene({ canvas, img, anchors, state }) {
     const t = (now - t0) / 1000;
 
     ptr.x += (ptr.tx - ptr.x) * .06; ptr.y += (ptr.ty - ptr.y) * .06;
-    camera.position.set(ptr.x * 1.1, -ptr.y * .7, CAM_Z);
+    camera.position.set(ptr.x * .5, -ptr.y * .3, CAM_Z);
     camera.lookAt(camera.position.x * .15, camera.position.y * .15, 0);
 
     if (t > nextGlitch) { glitch = .6 + Math.random() * .4; nextGlitch = t + 1.8 + Math.random() * 3.2; }
@@ -295,7 +304,7 @@ export function mountScene({ canvas, img, anchors, state }) {
     hu.uSphereR.value = sr.width * .36 * upp;
     hu.uMorph.value = state.morph;
     hu.uTime.value = t; hu.uGlitch.value = glitch;
-    hu.uYaw.value = ptr.x * .55 + Math.sin(t * .35) * .1; hu.uPitch.value = ptr.y * .28 + Math.sin(t * .27) * .04;
+    hu.uYaw.value = ptr.x * .22 + Math.sin(t * .3) * .05; hu.uPitch.value = ptr.y * .12 + Math.sin(t * .23) * .02;
     headPts.visible = state.morph < .999;
 
     du.uTime.value = t;
