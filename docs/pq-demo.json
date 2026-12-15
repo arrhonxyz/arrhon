@@ -1,0 +1,91 @@
+{
+  "ranAt": "2026-12-15T05:50:59.394Z",
+  "network": "local anvil fork of Robinhood Chain (chain 4663)",
+  "bond": 7,
+  "coin": "ZLOGIC",
+  "releasePQ": {
+    "tx": "0x2c4c8e2569a7261747a4ed0f797e09e81662bc0d9d59ba2895926d58ee0749e9",
+    "gasUsed": 238799,
+    "calldataBytes": 2244,
+    "signatureBytes": 2144,
+    "submitter": "0x8a50ab42ba31c5360b0bc2fa211153a16425f87e",
+    "recipientGot": "0.0099"
+  },
+  "results": [
+    {
+      "name": "key made in the browser",
+      "pass": true,
+      "detail": "KEY HASH 0xa46e…ecf1 BUILT IN 46 ms RECIPIENT 0xa4fd…df8b The seed stays in this tab. Reload and it is gone."
+    },
+    {
+      "name": "PQ bond posted on the fork, digests match",
+      "pass": true,
+      "detail": "BOND #7 ZLOGIC POSTED BY 0x24F4…1aB7 GAS 209,230 Your browser and the contract compute the same message: 0xc46b…163d. Fork clock moved 64 min, past the unlock date."
+    },
+    {
+      "name": "signed in the browser, 2,144 bytes, verifies locally",
+      "pass": true,
+      "detail": "SIGNATURE 2,144 bytes CHAINS 67 SIGNED IN 19 ms CHECKS OUT HERE yes 0xe99299536eb5b9e0c23cedee…"
+    },
+    {
+      "name": "one flipped bit is refused on chain",
+      "pass": true,
+      "detail": "Refused on the fork: BadPQSignature. Nothing was sent; the real signature still works."
+    },
+    {
+      "name": "releasePQ verified on the fork, recipient paid",
+      "pass": true,
+      "detail": "VERIFIED ON CHAIN yes GAS USED 238,799 CALLDATA 2,244 bytes RECIPIENT GOT 0.0099 ETH Submitted by keeper 0x8a50…f87e (ECDSA, gas only). Tx 0x2c4c…49e9."
+    },
+    {
+      "name": "replay is refused",
+      "pass": true,
+      "detail": "Refused on the fork: NotHolding(7, 3). The key has signed once and the bond is closed."
+    },
+    {
+      "name": "API: bond released, PQ key recorded, nonce moved",
+      "pass": true,
+      "detail": "key 0xa46ebffe…, nonce 1"
+    },
+    {
+      "name": "app form: PQ key checked by default",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "app form: posted with a release key and a key file link",
+      "pass": true,
+      "detail": "Bond #8 posted on the fork by 0x24F4…1aB7: 0.495 ETH against 7.52M ZLOGIC, unlocks 2026-12-22 05:50 UTC. See it on the board. Release key 0x850d…7c1e: download the key file now. It is not stored anywhere else."
+    },
+    {
+      "name": "app form: key file holds the seed and the warning",
+      "pass": true,
+      "detail": "arrhon-release-key-bond-8.json"
+    },
+    {
+      "name": "app form: bond carries the key on chain",
+      "pass": true,
+      "detail": "key 0x850d62f0…"
+    },
+    {
+      "name": "old ECDSA release refused for a PQ bond",
+      "pass": true,
+      "detail": "PQKeyRequired"
+    },
+    {
+      "name": "board tags PQ bonds",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390 px: no horizontal scroll",
+      "pass": true,
+      "detail": "390 <= 390"
+    },
+    {
+      "name": "0 console errors",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

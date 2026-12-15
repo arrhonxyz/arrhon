@@ -13,7 +13,7 @@
     "build": "node scripts/build-web.mjs",
     "research": "node scripts/research.mjs",
     "admin-hash": "node scripts/admin-hash.mjs",
-    "test": "node --test test/server.test.mjs cli/test/cli.test.mjs",
+    "test": "node --test test/server.test.mjs test/pq.test.mjs cli/test/cli.test.mjs",
     "test:forge": "node scripts/forge-test.mjs",
     "shots": "node scripts/shots.mjs"
   },

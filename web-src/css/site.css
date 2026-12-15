@@ -382,3 +382,4 @@ details.src summary { cursor: pointer; font: 400 22px/1.2 var(--serif); }
 @media (max-width: 560px) { .board [data-totals] { min-height: 6.4em; } }
 .post form { position: relative; z-index: 2; }
 @media (max-width: 980px) { .post .art .post-peaks { bottom: 0; left: calc(-1 * var(--pad)); right: auto; width: calc(100% + 2 * var(--pad)); max-width: none; } }
+.pq-tag { display: inline-block; margin-left: 8px; padding: 2px 5px; border: 1px solid #b39d74; border-radius: 3px; font: 600 9.5px/1 var(--sans); letter-spacing: .12em; color: #b39d74; vertical-align: 2px; }

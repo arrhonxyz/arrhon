@@ -15,5 +15,6 @@
   "fee": "1% of every bond posted goes to the reserve that buys back $ARRHON (planned until the contracts are live)",
   "palette": { "stone": "#b9b9b9", "cream": "#ece9e4", "ink": "#0d0d0d", "accent_rare": "#ff5a1f" },
   "palette_v1": { "bg": "#0a0b0d", "fg": "#ecebe6", "dim": "#8d9096", "accent_rare": "#ff5a1f" },
-  "type": { "display": "Bodoni Moda (self-hosted, one italic word per big headline)", "labels": "Hanken Grotesk, tracked uppercase", "numbers": "JetBrains Mono" }
+  "type": { "display": "Bodoni Moda (self-hosted, one italic word per big headline)", "labels": "Hanken Grotesk, tracked uppercase", "numbers": "JetBrains Mono" },
+  "pq_line": "A bond can carry a hash-based WOTS+ release key: after the date, the ETH moves only with a post-quantum signature from that key, while the dev's ECDSA wallet only pays gas."
 }

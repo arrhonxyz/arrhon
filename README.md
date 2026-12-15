@@ -9,6 +9,22 @@ This repository holds the contracts (Foundry), a Node server that runs them on a
 Chain, a read-only research job on live Pons data, the website, and the `arrhon` CLI. **Nothing here is deployed on
 Robinhood Chain, and nothing in it sends a transaction to a live chain.**
 
+## Post-quantum release key
+
+A bond can carry a WOTS+ release key (hash-based, keccak256, w = 16, 67 chains, from
+[CANARIUM](contracts/src/WotsVerifier.sol)). `postPQ(token, pledge, unlockAt, pqKey)` stores the key hash; after the
+unlock date the ETH moves only with `releasePQ(id, recipient, pubSeed, sig)`, a 2,144-byte signature over
+`(chainid, bond contract, bondId, recipient, nonce)`. Any wallet may submit it; its ECDSA key only pays gas.
+`rotatePQ` signs the next key hash and retires the current key; release ends the bond, so every key signs once.
+`release(id)` reverts with `PQKeyRequired` on such bonds. `slash` is unchanged, and bonds posted with `post` keep the
+old release by the dev wallet. Gas (forge, execution): postPQ 205,871, releasePQ 246,033, rotatePQ 226,555.
+
+What it does **not** make post-quantum: the ECDSA wallets that sign every transaction, the dev's bag, Pons coins and
+Robinhood Chain accounts. If the key seed is lost, a PQ bond cannot be released. Scheme and numbers: `/docs#pq`.
+JS signer: `server/wots.mjs` (runs in Node and in the browser; `scripts/pq-vector.mjs` writes the vector that
+`PQ.t.sol` verifies on chain). Home page `#pq` runs the whole round trip on the fork; `/app` posts with a key by default
+and hands you the seed once as a file.
+
 ## Run it
 
 Needs Node 20+ and [Foundry](https://getfoundry.sh) (`forge`, `anvil`).
@@ -51,16 +67,21 @@ npm test                 # server units + CLI smoke tests (node --test)
 npm run test:forge       # forge test on a local fork (unit + fork tests on real Pons coins), writes docs/forge-test.txt + docs/gas.txt
 cd contracts && forge test   # same, without picking a live coin for the real-coin test
 node scripts/e2e.mjs     # click-through against a running npm start (needs a Playwright Chromium)
+node scripts/e2e-pq.mjs  # post-quantum key: home demo round trip + /app form, writes docs/pq-demo.json
 node scripts/e2e-admin.mjs  # admin login, launch gate, CA copy button on a second, fork-less server (port 5510)
 node scripts/slop-lint.mjs  # design lint of every built page
 node scripts/secret-scan.mjs [--history]
 node scripts/shots.mjs   # screenshots of every page at 1440 and 390 into shots/, fails on console errors or horizontal scroll
 ```
 
-Forge tests (29) include: post locks ETH and pays the 1% reserve fee; pledge above balance reverts; wrong poster reverts;
+Forge tests (50) include: post locks ETH and pays the 1% reserve fee; pledge above balance reverts; wrong poster reverts;
 dev keeps the bag so slash reverts; dev sells part so slash buys on the curve and burns; slash after graduation buys on
 the v4 pool and burns; a big bond that graduates the coin mid-buy; min-out protection; release after the date;
-reentrancy on release; dust ETH left in the burner cannot block a slash; a live recent coin end to end.
+reentrancy on release; dust ETH left in the burner cannot block a slash; a live recent coin end to end. Post-quantum
+key (21): valid release pays the named recipient, a flipped bit / another key / another recipient / another bond
+reverts, replay reverts, release before the date reverts, the ECDSA release is refused for PQ bonds, old bonds keep
+working, slash unaffected, rotation retires the old key, the JS signer's vector releases on chain, and on the fork a
+real Pons launch plus a live recent coin released with a WOTS+ signature.
 
 ## CLI
 
@@ -85,9 +106,10 @@ leaks in) and `web-launched/`. The server serves whichever matches the Launched 
 ## Architecture
 
 ```
-contracts/       ArrhonBond (post / slash / release), PonsBurner (curve or v4 pool buy -> 0xdEaD), Reserve (1% fee, buyback + burn)
+contracts/       ArrhonBond (post / slash / release, postPQ / releasePQ / rotatePQ), WotsVerifier (WOTS+ library), PonsBurner (curve or v4 pool buy -> 0xdEaD), Reserve (1% fee, buyback + burn)
 server/          proxy.mjs (read-only RPC allowlist), fork.mjs (anvil + deploy + impersonation), bonds.mjs (API logic),
-                 research.mjs (dev-sell stats), admin.mjs (login + config), limit.mjs (rate limit), env.mjs
+                 research.mjs (dev-sell stats), admin.mjs (login + config), limit.mjs (rate limit), env.mjs,
+                 wots.mjs (WOTS+ keygen / sign / verify, shared with the browser)
 serve.mjs        HTTP server: static site + /api/*, CSP and security headers, same-origin + rate limit on writes
 web-src/         the UI layer only (HTML partials, CSS, ES modules, art). A redesign only touches this folder.
 cli/             the arrhon npm package

@@ -1,5 +1,16 @@
 // POST A BOND form, wired to the fork API (POST /api/bonds). Suggests recent Pons coins whose dev still holds a bag.
 import { $, api, h, fmtAmount, short, setMsg, explain } from "./core.js";
+import { keyOf, toHex } from "../../../server/wots.mjs";
+
+// A post-quantum release key (WOTS+) is the default: the seed is made here and handed to the user as a file once.
+function keyFile(seed, key, bond, contracts) {
+  const body = JSON.stringify({
+    warning: "ARRHON post-quantum release key. Anyone with this seed can release this bond to any address after the unlock date. Keep it offline. Each key signs once.",
+    seed: toHex(seed), pqKey: key.pqKey, pubSeed: key.pubSeed, nonce: 0, bondId: bond.id, bondContract: contracts?.bond || null,
+    chainId: 4663, network: "local fork demo", unlockUtc: bond.unlockUtc,
+  }, null, 2);
+  return URL.createObjectURL(new Blob([body], { type: "application/json" }));
+}
 
 export function postForm(form) {
   if (!form) return;
@@ -28,11 +39,15 @@ export function postForm(form) {
     btn.disabled = true;
     setMsg(msg, "Posting on the fork…");
     try {
-      const r = await api("/api/bonds", { token, eth, pledgePct: Number(form.elements.pledgePct.value), unlockAt });
+      const pq = form.elements.pq?.checked;
+      const seed = pq ? crypto.getRandomValues(new Uint8Array(32)) : null;
+      const key = pq ? keyOf(seed, 0) : null;
+      const r = await api("/api/bonds", { token, eth, pledgePct: Number(form.elements.pledgePct.value), unlockAt, ...(pq ? { pqKey: key.pqKey } : {}) });
       const b = r.bond;
       msg.replaceChildren(
         `Bond #${b.id} posted on the fork by ${short(r.impersonated)}: ${b.ethAtStake} ETH against ${fmtAmount(b.pledge)} ${b.symbol}, unlocks ${b.unlockUtc.slice(0, 16).replace("T", " ")} UTC. `,
-        h("a", { href: "/bonds" }, "See it on the board"), ".");
+        h("a", { href: "/bonds" }, "See it on the board"), ".",
+        ...(pq ? [" Release key ", h("span", { class: "num" }, short(key.pqKey)), ": ", h("a", { href: keyFile(seed, key, b, (await api("/api/status").catch(() => ({}))).deployment), download: `arrhon-release-key-bond-${b.id}.json` }, "download the key file"), " now. It is not stored anywhere else."] : []));
       msg.classList.remove("err");
       document.dispatchEvent(new CustomEvent("arrhon:posted", { detail: b }));
     } catch (e) {

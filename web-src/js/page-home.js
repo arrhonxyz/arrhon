@@ -8,11 +8,13 @@ import { $, boot, reduced } from "./lib/core.js";
 import { liveBlock, research } from "./lib/live.js";
 import { board } from "./lib/board.js";
 import { mountStars } from "./lib/stars.js";
+import { pqDemo } from "./lib/pq.js";
 
 boot();
 liveBlock();
 research();
 board($("[data-board]"));
+pqDemo($("[data-pq-demo]"));
 
 const video = $("[data-sphere]");
 const anchors = {

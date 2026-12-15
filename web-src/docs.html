@@ -25,15 +25,38 @@
       <h3>3. Check</h3>
       <p>Before the unlock date, anyone can call <code>slash(id, minBurned)</code>. The contract reads the dev's balance in the same transaction. If it is still at or above the pledge, the call reverts with <code>StillHolding</code> and nothing changes. There is no admin, no oracle and no vote: the token balance is the only input.</p>
       <h3>4. Slash or release</h3>
-      <p>If the balance is below the pledge, the whole bond goes to the burner. While the coin trades on its Pons bonding curve the burner buys on the curve; after graduation it buys on the coin's Uniswap v4 pool through the Universal Router. Every token bought goes to <code>0x000000000000000000000000000000000000dEaD</code>. After the unlock date nobody can slash, and the dev calls <code>release(id)</code> to take the ETH back.</p>
+      <p>If the balance is below the pledge, the whole bond goes to the burner. While the coin trades on its Pons bonding curve the burner buys on the curve; after graduation it buys on the coin's Uniswap v4 pool through the Universal Router. Every token bought goes to <code>0x000000000000000000000000000000000000dEaD</code>. After the unlock date nobody can slash, and the dev calls <code>release(id)</code> to take the ETH back. A bond posted with a post-quantum release key is released with a signature instead (see <a href="#pq">below</a>).</p>
 
       <h2>Contracts</h2>
       <ul>
-        <li><b>ArrhonBond</b>: <code>post</code>, <code>slash</code>, <code>release</code>, <code>check(id)</code> view, <code>getBond(id)</code>. Per-bond struct, custom errors, events <code>Posted</code>, <code>Slashed</code>, <code>Released</code>, a reentrancy guard on every state change. No owner, no upgrade, no pause.</li>
+        <li><b>ArrhonBond</b>: <code>post</code>, <code>postPQ</code>, <code>slash</code>, <code>release</code>, <code>releasePQ</code>, <code>rotatePQ</code>, <code>check(id)</code> view, <code>getBond(id)</code>. Per-bond struct, custom errors, events <code>Posted</code>, <code>Slashed</code>, <code>Released</code>, a reentrancy guard on every state change. No owner, no upgrade, no pause.</li>
         <li><b>PonsBurner</b>: <code>buyAndBurn(token, minBurned)</code>. Picks the route (curve or pool), buys, sends to the dead address, reverts with <code>BurnedTooLittle</code> below min-out.</li>
+        <li><b>WotsVerifier</b>: a library, no state. Walks the 67 hash chains of a WOTS+ signature and returns the key hash it implies. Copied unchanged from CANARIUM.</li>
         <li><b>Reserve</b>: receives the 1% fee. Its token can be set once; after that anyone can call <code>buyback(minBurned)</code> and the reserve buys that token and burns it. There is no withdraw function.</li>
       </ul>
-      <p>Gas on the fork: <code>post</code> about 165k, <code>check</code> under 15k, <code>release</code> about 40k, <code>slash</code> from about 41k when it refuses up to about 1.3M for a large slash that crosses graduation. The full report and 29 passing tests are on <a href="/verify">Verify</a>.</p>
+      <p>Gas on the fork: <code>post</code> about 165k, <code>check</code> under 15k, <code>release</code> about 40k, <code>slash</code> from about 41k when it refuses up to about 1.3M for a large slash that crosses graduation. Post-quantum key functions are in the next section. The full report and 50 passing tests are on <a href="/verify">Verify</a>.</p>
+
+      <h2 id="pq">Post-quantum <em>release key</em></h2>
+      <p>A dev can post with <code>postPQ(token, pledge, unlockAt, pqKey)</code>. <code>pqKey</code> is the hash of a WOTS+ public key. From then on <code>release(id)</code> reverts with <code>PQKeyRequired</code>, and the ETH comes back only through <code>releasePQ(id, recipient, pubSeed, sig)</code> after the unlock date. Any wallet may submit it. Its ECDSA key pays gas and decides nothing: the recipient is inside the signed message. <code>slash</code> is the same for every bond. Bonds posted with <code>post</code> keep the old path. The app posts with a key by default.</p>
+      <h3>Scheme</h3>
+      <ul>
+        <li>WOTS+ (Winternitz one-time signature) over keccak256: n = 32 bytes, w = 16, 64 message digits plus 3 checksum digits, so 67 hash chains of length 15.</li>
+        <li>One chain step: <code>mask = keccak256(pubSeed ++ uint256(nonce &lt;&lt; 16 | chain &lt;&lt; 8 | step))</code>, <code>next = keccak256(pubSeed ++ (x xor mask))</code>. The key nonce sits in the mask, so every rotated key has its own masks.</li>
+        <li><code>pqKey = keccak256(pubSeed ++ end[0] ++ … ++ end[66])</code>. The public seed is hashed in, so it cannot be swapped.</li>
+        <li>Signed message for a release: <code>keccak256(abi.encode(keccak256("ARRHON-PQ-RELEASE-V1"), chainid, bond contract, bondId, recipient, nonce))</code>. For a rotation the recipient is replaced by the next key hash and the tag is <code>ARRHON-PQ-ROTATE-V1</code>. The contract exposes both as <code>pqReleaseDigest</code> and <code>pqRotateDigest</code>.</li>
+        <li>Signing and key generation run in the browser in about 15 to 50 ms (the demo prints the time).</li>
+        <li>Keys come from one 32-byte seed: <code>sk[i] = keccak256("ARRHON-PQ-SK" ++ seed ++ uint32 nonce ++ uint8 i)</code>, <code>pubSeed = keccak256("ARRHON-PQ-PUB" ++ seed ++ uint32 nonce)</code>. The JS signer is <code>server/wots.mjs</code>; the same file runs in the browser.</li>
+      </ul>
+      <h3>Sizes and gas</h3>
+      <ul>
+        <li>Public key on chain: 32 bytes (the hash). Signature: 67 × 32 = 2,144 bytes. <code>releasePQ</code> calldata: 2,244 bytes.</li>
+        <li>Execution gas in forge: <code>postPQ</code> 205,871 (post: 179,124), <code>releasePQ</code> 246,033, <code>rotatePQ</code> 226,555. The release cost moves with the message: the contract walks the rest of each chain, about 500 of the 1,005 steps on average, two keccak calls each.</li>
+        <li>On the fork test against a real Pons coin: <code>releasePQ</code> 268,380 execution gas. Whole transaction on the demo fork (receipt <code>gasUsed</code>): 235,985 to 253,049 over seven browser runs on 2026-12-15 (it depends on the signed digest); the latest run is in <code>docs/pq-demo.json</code>.</li>
+      </ul>
+      <h3>The one-time key rule</h3>
+      <p>A WOTS+ key must sign only one message. Two signatures from one key can give away enough chain values to forge a third. The contract enforces it: <code>releasePQ</code> ends the bond, so the key never signs again for it, and <code>rotatePQ(id, nextKey, pubSeed, sig)</code> signs the hash of the next key and moves the nonce, which retires the old key. A signature for one bond does not release another bond (the bond id and contract are in the message), and replaying a release reverts with <code>NotHolding</code>. Never reuse a seed's key nonce for two bonds yourself.</p>
+      <h3>What it does not cover</h3>
+      <p>Every Robinhood Chain transaction is signed by an ECDSA wallet, including the one that submits the release. The dev wallet that posts, the Pons coin and its holders are ECDSA. A large quantum computer that breaks ECDSA could still drain a dev wallet's bag, which the slash would then punish. What it could not do is take a PQ bond's ETH after the date: that needs the WOTS+ secret, and the best known quantum attack on a 256-bit hash preimage (Grover) still costs about 2^128 work. If the release key seed is lost, the bond cannot be released at all.</p>
 
       <h2>Run it <em>yourself</em></h2>
       <p><code>npm start</code> boots a read-only proxy to Robinhood Chain on :5502, an anvil fork on :5501, deploys the three contracts on the fork and serves this site on 127.0.0.1:5500. The demo posts bonds as real Pons deployers, impersonated on the fork only. Nothing is ever sent to Robinhood Chain.</p>
@@ -41,7 +64,8 @@
       <ul>
         <li><code>GET /api/research</code>: the cached dev-sell numbers, sample size and time computed.</li>
         <li><code>GET /api/bonds</code>, <code>GET /api/bonds/:id</code>: the board.</li>
-        <li><code>POST /api/bonds</code> <code>{ token, eth, pledgePct | pledge, unlockAt }</code>: post on the fork.</li>
+        <li><code>POST /api/bonds</code> <code>{ token, eth, pledgePct | pledge, unlockAt, pqKey? }</code>: post on the fork, with a release key if <code>pqKey</code> is set.</li>
+        <li><code>POST /api/pq/post</code> <code>{ pqKey, recipient }</code>, <code>POST /api/pq/release/:id</code> <code>{ recipient, pubSeed, sig }</code>: the home page demo. The server never sees the seed.</li>
         <li><code>POST /api/bonds/:id/check</code>: runs slash as a call, sends it on the fork only if it would succeed.</li>
         <li><code>POST /api/bonds/:id/move</code>, <code>/release</code>: demo actions on the fork.</li>
         <li><code>GET /api/status</code>, <code>/api/verify</code>, <code>/api/live-block</code>.</li>
