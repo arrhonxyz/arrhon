@@ -33,6 +33,14 @@ npm start                # http://127.0.0.1:5500
 Pages: `/` home, `/app` try-it on the fork, `/bonds` board, `/verify` tests + source, `/status` data sources,
 `/docs`, `/manifesto`, `/admin`.
 
+The public Robinhood Chain RPC is not an archive node: some minutes after the fork block it stops serving that
+block's state, and the fork can no longer read anything it has not cached. When a write hits that error the server
+re-forks at the latest block, redeploys and re-seeds (about 20 s; the API answers 503 meanwhile and the pages retry).
+Bonds on the old fork are gone after that: it is a demo fork.
+
+`cli/` has no dependencies and no lockfile, so it needs no install step (`npm ci` there fails by design; `npm test`
+in the root already runs the CLI tests).
+
 Set `ARRHON_NO_FORK=1` to serve the site without anvil. The server only answers for `127.0.0.1:PORT` and
 `localhost:PORT` (DNS-rebinding guard); add public host names with `ALLOWED_HOSTS`. All settings are in `.env.example`.
 
@@ -43,7 +51,7 @@ npm test                 # server units + CLI smoke tests (node --test)
 npm run test:forge       # forge test on a local fork (unit + fork tests on real Pons coins), writes docs/forge-test.txt + docs/gas.txt
 cd contracts && forge test   # same, without picking a live coin for the real-coin test
 node scripts/e2e.mjs     # click-through against a running npm start (needs a Playwright Chromium)
-node scripts/e2e-admin.mjs  # admin login + launch gate on a second, fork-less server (port 5510)
+node scripts/e2e-admin.mjs  # admin login, launch gate, CA copy button on a second, fork-less server (port 5510)
 node scripts/slop-lint.mjs  # design lint of every built page
 node scripts/secret-scan.mjs [--history]
 node scripts/shots.mjs   # screenshots of every page at 1440 and 390 into shots/, fails on console errors or horizontal scroll
@@ -93,7 +101,11 @@ docs/            forge output and gas report shown on /verify
 - A slash is a market buy, so it can be **sandwiched**. The caller sets `minBurned`; the server quotes the slash with
   an `eth_call` and sets min-out to 97% of that quote. But the caller chooses `minBurned`, so a dev who broke the
   pledge could buy, slash with min-out 0 and sell in one transaction and win back part of the bond (AUDIT-1.md, H2).
-  A cross-block reference price is required before any on-chain deployment.
+  A cross-block reference price is required before any on-chain deployment. The server's 97% quote comes from the
+  same block as the slash, so it does not help against that attack either.
+- The local anvil fork (`127.0.0.1:5501`) has no Host or Origin check of its own. Anything on the machine (or a web page
+  using DNS rebinding) can change the demo state. It holds no keys and cannot reach the live chain with a write
+  (AUDIT-2.md, A-1).
 - A bond is a signal from an honest dev. It is not a guarantee and it pays nobody back.
 - The research number is aggregate only (share of recent Pons dev wallets that sold within 1 h / 24 h, median time
   to first sale). There is deliberately no per-coin score and no scanner.

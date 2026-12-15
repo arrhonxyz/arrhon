@@ -44,3 +44,10 @@ docs/lighthouse/*.json
 
 # production admin password (deploy)
 ADMIN-PASSWORD*.txt
+
+# launch kit (private until launch) and its brief
+kit/
+BRIEF-KIT.md
+LOG-KIT.md
+run-next.ps1
+run-kit.log
