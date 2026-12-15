@@ -207,18 +207,19 @@ export async function coinInfo(token) {
 export async function pickDemoCoins(n = 3) {
   const items = [];
   let cursor = "";
-  for (let page = 0; page < 3; page++) {
+  for (let page = 0; page < 6; page++) {
     const res = await fetch(`${CONFIG.ponsApi}/launches?sort=newest${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`, { signal: AbortSignal.timeout(30_000) });
     const j = await res.json();
     items.push(...(j.items || []).filter((i) => /^0x[0-9a-f]{40}$/i.test(i.address) && /^0x[0-9a-f]{40}$/i.test(i.deployer || "") && i.quote?.isNative));
     if (!j.nextCursor) break;
     cursor = j.nextCursor;
   }
-  // pre-filter on the live chain (read-only, parallel): which deployers still hold their coin right now
+  // pre-filter on the fork itself (parallel reads): coins launched after the fork block do not exist there, and the
+  // deployer must still hold a bag at the fork block. A long-running fork otherwise filters every recent coin out.
   const holding = [];
   for (let i = 0; i < items.length; i += 10) {
     const batch = items.slice(i, i + 10);
-    const bals = await Promise.all(batch.map((it) => live.call("eth_call", [{ to: it.address, data: encodeFunctionData({ abi: ERC20, functionName: "balanceOf", args: [it.deployer] }) }, "latest"]).then(BigInt).catch(() => 0n)));
+    const bals = await Promise.all(batch.map((it) => readCall(it.address, ERC20, "balanceOf", [it.deployer]).then(BigInt).catch(() => 0n)));
     batch.forEach((it, k) => bals[k] > 10n ** 18n && holding.push(it));
   }
   const sorted = [...holding.filter((i) => i.stage === "curve"), ...holding.filter((i) => i.stage !== "curve")];

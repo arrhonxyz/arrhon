@@ -47,7 +47,7 @@ for (const [dest, launched] of [["web", false], ["web-launched", true]]) {
     fs.writeFileSync(path.join(out, f), html);
   }
   for (const dir of ["fonts", "art"]) if (fs.existsSync(path.join(SRC, dir))) fs.cpSync(path.join(SRC, dir), path.join(out, dir), { recursive: true });
-  fs.copyFileSync(path.join(SRC, "css", "site.css"), path.join(out, "assets", "site.css"));
+  for (const f of fs.readdirSync(path.join(SRC, "css")).filter((f) => f.endsWith(".css"))) fs.copyFileSync(path.join(SRC, "css", f), path.join(out, "assets", f));
   for (const f of ["robots.txt", "favicon.svg"]) if (fs.existsSync(path.join(SRC, f))) fs.copyFileSync(path.join(SRC, f), path.join(out, f));
   await build({
     entryPoints: fs.readdirSync(path.join(SRC, "js")).filter((f) => /^page-.*\.js$/.test(f)).map((f) => path.join(SRC, "js", f)),

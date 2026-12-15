@@ -33,7 +33,7 @@ export function board(root, { onSlash, onLoad } = {}) {
   function row(b) {
     const btn = h("button", { class: "chk", type: "button", disabled: b.status !== "holding" ? true : null }, b.status === "holding" ? "Check now" : "Closed");
     btn.addEventListener("click", () => check(b, btn));
-    return h("tr", {},
+    return h("tr", { "data-status": b.status },
       h("td", {}, h("span", { class: "sym" }, b.symbol), " ", h("span", { class: "num dim hide-s" }, short(b.token))),
       h("td", { class: "num" }, b.ethAtStake),
       h("td", { class: "num hide-s" }, `${fmtAmount(b.pledge)} `, h("span", { class: "dim" }, `(holds ${fmtAmount(b.devBalance)})`)),

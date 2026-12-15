@@ -1,35 +1,29 @@
-// Home: live block + research hook, board preview, try-it demo, post form, embers, smoke and the lazy 3D shackle.
+// Home: glitch hero with depth of field, scroll morph head -> sphere, live block + research hook, board preview.
 import { $, boot, reduced } from "./lib/core.js";
 import { liveBlock, research } from "./lib/live.js";
 import { board } from "./lib/board.js";
-import { demo } from "./lib/demo.js";
-import { postForm } from "./lib/postform.js";
-import { embers } from "./lib/embers.js";
-import { smoke } from "./lib/smoke.js";
+import { mountMorph } from "./lib/morph.js";
 
 boot();
 liveBlock();
 research();
-const b = board($("[data-board]"));
-demo($("[data-demo]"));
-postForm($("[data-post-form]"));
-embers($("[data-embers]"));
-smoke($("[data-smoke]"));
-document.addEventListener("arrhon:slash", () => b?.load());
+board($("[data-board]"));
 
-// WebGL only on large, fine-pointer screens without reduced motion; everyone else keeps the rendered still.
-const wantsGL = () => !reduced() && matchMedia("(min-width: 1000px) and (pointer: fine)").matches && !navigator.connection?.saveData;
-function lazyHero(force = false) {
-  const host = $("[data-subject]");
-  if (!host || (!force && !wantsGL())) return;
-  import("./lib/hero3d.js").then((m) => m.mountHero(host)).catch(() => { /* the still stays */ });
-}
-if (new URLSearchParams(location.search).has("still")) lazyHero(true);
-else if (wantsGL()) {
-  // the rendered still is already on screen; WebGL takes over on the first sign of a person (or after a quiet spell)
-  let started = false;
-  const go = () => { if (started) return; started = true; EVENTS.forEach((e) => removeEventListener(e, go)); lazyHero(); };
-  const EVENTS = ["pointermove", "pointerdown", "wheel", "keydown", "scroll"];
-  EVENTS.forEach((e) => addEventListener(e, go, { passive: true }));
-  addEventListener("load", () => setTimeout(() => ("requestIdleCallback" in window ? requestIdleCallback(go) : go()), 6000));
+const hero = $(".v3-hero");
+const img = $("[data-head]");
+const video = $("[data-sphere]");
+const glitchCanvas = $("[data-glitch]");
+const morphCanvas = $("[data-morph]");
+
+if (reduced()) {
+  // still images only: the head stays, the sphere shows its poster
+  document.body.classList.add("still");
+} else {
+  // WebGL glitch only on large, fine-pointer screens; phones keep the CSS glitch on the image
+  const wantsGL = matchMedia("(min-width: 1000px) and (pointer: fine)").matches && !navigator.connection?.saveData;
+  const startGL = () => import("./lib/glitch.js").then((m) => m.mountGlitch(glitchCanvas, img, hero)).catch(() => {});
+  if (wantsGL) {
+    if (img.complete && img.naturalWidth) startGL(); else img.addEventListener("load", startGL, { once: true });
+  }
+  mountMorph({ canvas: morphCanvas, img, video, hero, glitch: glitchCanvas });
 }

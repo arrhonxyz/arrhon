@@ -34,6 +34,7 @@ export function postForm(form) {
         `Bond #${b.id} posted on the fork by ${short(r.impersonated)}: ${b.ethAtStake} ETH against ${fmtAmount(b.pledge)} ${b.symbol}, unlocks ${b.unlockUtc.slice(0, 16).replace("T", " ")} UTC. `,
         h("a", { href: "/bonds" }, "See it on the board"), ".");
       msg.classList.remove("err");
+      document.dispatchEvent(new CustomEvent("arrhon:posted", { detail: b }));
     } catch (e) {
       setMsg(msg, explain(e), true);
     } finally {

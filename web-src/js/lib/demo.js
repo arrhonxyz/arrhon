@@ -47,6 +47,7 @@ export function demo(root) {
       t("burn", "-");
       t("tx", `${short(r.trace.tx)} block ${r.trace.block}, gas ${r.trace.gasUsed.toLocaleString("en-US")}`);
       setMsg(msg, `Bond #${bond.id} posted: ${bond.ethAtStake} ETH at stake (1% went to the reserve). Try Slash now: it will refuse, the bag has not moved.`);
+      document.dispatchEvent(new CustomEvent("arrhon:posted", { detail: bond }));
       idle(btnPost, false);
       btnMove.disabled = false;
       btnSlash.disabled = false;
