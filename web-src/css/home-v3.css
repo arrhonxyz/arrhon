@@ -168,3 +168,5 @@ html, body { overflow-x: clip; }
   .v3-hero .head::before, .v3-hero .head::after { animation: none; }
   .live-chip .pulse { animation: none; }
 }
+
+.v3-foot .foot-mark { display: block; width: 34px; height: 34px; margin: 0 auto 18px; color: #ece9e4; }
