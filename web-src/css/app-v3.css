@@ -92,6 +92,9 @@
 .pform .forktag { color: #9a968f; }
 .pform .msg { grid-column: 1 / -1; color: #c9c5bd; }
 .pform .msg a { color: #ece9e4; }
+.pform .check { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; color: #ece9e4; }
+.pform .check input { width: 18px; height: 18px; accent-color: #b39d74; }
+.pform .pq-field .hint a { color: #c9c5bd; }
 .dash .msg.err { color: #ff8a65; }
 
 /* research */

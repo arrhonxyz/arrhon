@@ -133,6 +133,10 @@
           <input id="f-unlock" name="unlock" type="datetime-local" required>
           <span class="hint">Between one hour and one year from now.</span>
         </div>
+        <div class="field wide pq-field">
+          <label class="check"><input type="checkbox" name="pq" checked> Post-quantum release key (WOTS+)</label>
+          <span class="hint">On by default. A one-time hash-based key is made in this browser; after the date only its signature releases the ETH. You download the key file once. Lose it and the bond cannot be released. <a href="/docs#pq">How it works</a>.</span>
+        </div>
         <div class="submit">
           <button class="dbtn" type="submit">Post the bond</button>
           <span class="forktag">Local fork demo</span>

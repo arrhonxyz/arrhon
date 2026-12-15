@@ -110,6 +110,48 @@
     </div>
   </section>
 
+  <!-- 2b. POST-QUANTUM RELEASE KEY: what it covers, what it does not, and a live WOTS+ round trip on the fork -->
+  <section class="v3-pq" id="pq" aria-labelledby="pq-h">
+    <div class="wrap">
+      <p class="kicker">Release key</p>
+      <h2 id="pq-h">A release key built for the <em>post-quantum</em> years</h2>
+      <p class="pq-line">{{pq_line}}</p>
+      <div class="pq-grid">
+        <div class="pq-facts">
+          <article>
+            <h3>What is post-quantum here</h3>
+            <ul>
+              <li>The key that releases a bond. It is a WOTS+ one-time key built only from keccak256, a hash-based signature. No elliptic curve is involved, so Shor's algorithm has nothing to attack.</li>
+              <li>The contract checks all 67 hash chains on chain and pays the recipient written into the signature. Whoever submits the transaction cannot change where the ETH goes.</li>
+              <li>The secret seed is made in your browser and never leaves it.</li>
+            </ul>
+          </article>
+          <article>
+            <h3>What is not</h3>
+            <ul>
+              <li>Every transaction is still signed by an ECDSA wallet. Here it only pays gas.</li>
+              <li>Pons coins, the dev's bag and Robinhood Chain accounts are ECDSA. The slash reads the dev's balance and needs no key.</li>
+              <li>A WOTS+ key signs once. Release ends the bond, and a rotation signs the next key and retires the old one.</li>
+              <li>Bonds posted without a key keep the old release by the dev wallet.</li>
+            </ul>
+          </article>
+        </div>
+        <div class="pq-demo" data-pq-demo>
+          <div class="pq-head"><h3>Sign a release, live on the fork</h3><span class="forktag">Local fork demo</span></div>
+          <ol class="pq-steps">
+            <li data-pq-step="key"><button type="button" class="btn-line" data-pq="key">1 / Make a key</button><p class="out" data-out="key"><span class="note">A 32-byte seed from this browser. 67 chains of 15 hashes give the public key.</span></p></li>
+            <li data-pq-step="post"><button type="button" class="btn-line" data-pq="post" disabled>2 / Post a bond with it</button><p class="out" data-out="post"><span class="note">A recent real Pons coin's dev posts 0.01 ETH with your key hash. The fork clock then jumps past the one hour minimum lock.</span></p></li>
+            <li data-pq-step="sign"><button type="button" class="btn-line" data-pq="sign" disabled>3 / Sign the release</button><p class="out" data-out="sign"><span class="note">Sign (chain id, contract, bond, recipient, nonce) in this browser.</span></p></li>
+            <li data-pq-step="send"><button type="button" class="btn-line" data-pq="send" disabled>4 / Release on chain</button><p class="out" data-out="send"><span class="note">A keeper wallet submits it and pays the gas. The contract verifies and pays the recipient.</span></p></li>
+          </ol>
+          <div class="pq-tries"><button type="button" class="text-btn" data-pq="forge" disabled>Try a signature with one bit flipped</button><button type="button" class="text-btn" data-pq="replay" disabled>Replay the same signature</button></div>
+          <p class="msg" data-pq-msg role="status" aria-live="polite"></p>
+          <p class="pq-more">Scheme, sizes, gas and the one-time key rule: <a href="/docs#pq">docs</a>. Tests: <a href="/verify">verify</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- 3. ALIGNMENT & CONSTRAINTS -->
   <section class="v3-align" id="benefits" aria-labelledby="align-h">
     <div class="wrap">
