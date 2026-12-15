@@ -13,12 +13,18 @@ const POOL_FACTORY = "0x134216de473810945cd63d6c874e7a5c42e64ced";
 const forge = process.env.FORGE || (fs.existsSync(path.join(os.homedir(), ".foundry", "bin", "forge.exe")) ? path.join(os.homedir(), ".foundry", "bin", "forge.exe") : "forge");
 
 async function pickRealCoin() {
-  const r = await fetch(`${CONFIG.ponsApi}/launches?sort=newest`, { signal: AbortSignal.timeout(30_000) });
-  const items = ((await r.json()).items || []).filter((i) => i.factory?.toLowerCase() === POOL_FACTORY && i.quote?.isNative);
-  for (const it of items) {
-    const data = "0x70a08231" + it.deployer.slice(2).toLowerCase().padStart(64, "0");
-    const bal = BigInt(await live.call("eth_call", [{ to: it.address, data }, "latest"]).catch(() => "0x0"));
-    if (bal > 10n ** 18n) return it;
+  // up to 6 pages of newest launches: most instant-pool deployers have already sold everything (AUDIT 2)
+  let cursor = "";
+  for (let page = 0; page < 6; page++) {
+    const r = await fetch(`${CONFIG.ponsApi}/launches?sort=newest${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`, { signal: AbortSignal.timeout(30_000) });
+    const j = await r.json();
+    for (const it of (j.items || []).filter((i) => i.factory?.toLowerCase() === POOL_FACTORY && i.quote?.isNative)) {
+      const data = "0x70a08231" + it.deployer.slice(2).toLowerCase().padStart(64, "0");
+      const bal = BigInt(await live.call("eth_call", [{ to: it.address, data }, "latest"]).catch(() => "0x0"));
+      if (bal > 10n ** 18n) return it;
+    }
+    if (!j.nextCursor) break;
+    cursor = j.nextCursor;
   }
   return null;
 }

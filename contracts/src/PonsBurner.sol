@@ -13,7 +13,9 @@ import {
 ///         2 POOL   coin from the curve factory after graduation: Uniswap v4 pool (ETH, coin, fee, spacing, memeHook)
 ///         3 POOL   coin from the instant-pool factory: Uniswap v4 pool with the hook from hookOf(coin)
 ///         A curve buy that graduates the coin refunds the rest; that rest is spent on the new pool in the same call.
-/// @dev Holds no funds between calls. No owner. minBurned is checked on the dead address balance change.
+/// @dev No owner and no withdraw. ETH donated to it, or ETH a curve buy refunds without graduating the coin, stays here
+///      (it is never spent by a later call: each call only spends its own msg.value). minBurned is checked on the dead
+///      address balance change. `Burned.ethIn` is the ETH this call actually spent.
 contract PonsBurner is IBurner {
     address public constant DEAD = 0x000000000000000000000000000000000000dEaD;
     uint8 public constant ROUTE_NONE = 0;
@@ -86,7 +88,7 @@ contract PonsBurner is IBurner {
         }
         burned = IERC20(token).balanceOf(DEAD) - before;
         if (burned < minBurned) revert BurnedTooLittle(burned, minBurned);
-        emit Burned(token, used, msg.value, burned);
+        emit Burned(token, used, msg.value - (address(this).balance - held), burned);
     }
 
     function _launch(address token) private view returns (PonsLaunch memory l, bool fromCurveFactory) {

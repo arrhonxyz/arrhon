@@ -1,15 +1,13 @@
-# forge test, 2026-12-14T23:28:47.196Z
+# forge test, 2026-12-15T04:31:05.882Z
 # fork: https://rpc.mainnet.chain.robinhood.com (latest block, local fork in forge)
-# live coin for test_realRecentCoin_postMoveSlash: FORELY 0x13bc1e31c091feb64d115812bac8fb602f736865 (deployer 0xf569f12a4539dbe00cd4d6cd123154fab513824f)
-Compiling 4 files with Solc 0.8.30
-Solc 0.8.30 finished in 2.26s
-Compiler run successful!
+# live coin for test_realRecentCoin_postMoveSlash: STOA 0xef76ac7123d3e3e647bde7f91a331fc30595d19d (deployer 0x8dac20c0fe1c59d337808f234921a89ee0c1346a)
+No files changed, compilation skipped
 
 Ran 12 tests for test/Unit.t.sol:UnitTest
 [PASS] testFuzz_fee_isOnePercent(uint96) (runs: 256, μ: 205009, ~: 205009)
-[PASS] testFuzz_slash_onlyBelowPledge(uint256) (runs: 256, μ: 292909, ~: 277694)
+[PASS] testFuzz_slash_onlyBelowPledge(uint256) (runs: 256, μ: 290636, ~: 277676)
 Logs:
-  Bound result 449994510967449310568193
+  Bound result 500000000000000000000
 
 [PASS] test_check_matchesState() (gas: 302602)
 [PASS] test_gas_postReleaseSlash() (gas: 238852)
@@ -25,27 +23,27 @@ Logs:
 [PASS] test_release_cannotReenter() (gas: 627449)
 [PASS] test_reserve_onlySetterOnce() (gas: 378470)
 [PASS] test_unknownBondReverts() (gas: 41860)
-Suite result: ok. 12 passed; 0 failed; 0 skipped; finished in 59.60ms (99.64ms CPU time)
+Suite result: ok. 12 passed; 0 failed; 0 skipped; finished in 35.91ms (59.38ms CPU time)
 
 Ran 17 tests for test/Fork.t.sol:ForkTest
 [PASS] test_post_locksEthAndPaysReserve() (gas: 303240)
 [PASS] test_post_pledgeAboveBalanceReverts() (gas: 103191)
 [PASS] test_post_wrongPosterReverts() (gas: 153989)
-[PASS] test_realRecentCoin_postMoveSlash() (gas: 786235)
+[PASS] test_realRecentCoin_postMoveSlash() (gas: 788063)
 [PASS] test_release_afterDate_returnsBond() (gas: 283576)
 [PASS] test_release_beforeDateReverts() (gas: 258141)
 [PASS] test_release_wrongCallerReverts() (gas: 260584)
-[PASS] test_reserve_buybackBurnsArrhonStandIn() (gas: 522271)
-[PASS] test_slash_afterGraduation_buysOnPoolAndBurns() (gas: 1681028)
+[PASS] test_reserve_buybackBurnsArrhonStandIn() (gas: 522426)
+[PASS] test_slash_afterGraduation_buysOnPoolAndBurns() (gas: 1681183)
 [PASS] test_slash_afterUnlockReverts() (gas: 307264)
-[PASS] test_slash_bigBondGraduatesMidBuy_spendsRestOnPool() (gas: 1488795)
+[PASS] test_slash_bigBondGraduatesMidBuy_spendsRestOnPool() (gas: 1488950)
 [PASS] test_slash_devKeepsBag_reverts() (gas: 270992)
-[PASS] test_slash_devSellsPart_buysOnCurveAndBurns() (gas: 561862)
-[PASS] test_slash_dustInBurnerCannotBlockCurveSlash() (gas: 519039)
+[PASS] test_slash_devSellsPart_buysOnCurveAndBurns() (gas: 562017)
+[PASS] test_slash_dustInBurnerCannotBlockCurveSlash() (gas: 519194)
 [PASS] test_slash_minOutProtects() (gas: 470916)
 [PASS] test_slash_partialPledge_devMayMoveTheRest() (gas: 322240)
-[PASS] test_slash_twiceReverts() (gas: 481260)
-Suite result: ok. 17 passed; 0 failed; 0 skipped; finished in 31.69s (44.73s CPU time)
+[PASS] test_slash_twiceReverts() (gas: 481415)
+Suite result: ok. 17 passed; 0 failed; 0 skipped; finished in 34.50s (42.20s CPU time)
 
 ╭----------------------------------------+-----------------+--------+--------+---------+---------╮
 | src/ArrhonBond.sol:ArrhonBond Contract |                 |        |        |         |         |
@@ -64,11 +62,11 @@ Suite result: ok. 17 passed; 0 failed; 0 skipped; finished in 31.69s (44.73s CPU
 |----------------------------------------+-----------------+--------+--------+---------+---------|
 | getBond                                |           11716 |  11716 |  11716 |   11716 |     261 |
 |----------------------------------------+-----------------+--------+--------+---------+---------|
-| post                                   |           27196 | 164620 | 165094 |  238108 |     539 |
+| post                                   |           27196 | 164620 | 165094 |  238096 |     539 |
 |----------------------------------------+-----------------+--------+--------+---------+---------|
 | release                                |           31337 |  39877 |  39911 |   48352 |       4 |
 |----------------------------------------+-----------------+--------+--------+---------+---------|
-| slash                                  |           28884 |  67184 |  41230 | 1320247 |     269 |
+| slash                                  |           28884 |  64428 |  41230 | 1320402 |     269 |
 ╰----------------------------------------+-----------------+--------+--------+---------+---------╯
 
 ╭----------------------------------------+-----------------+-------+--------+-------+---------╮
@@ -76,7 +74,7 @@ Suite result: ok. 17 passed; 0 failed; 0 skipped; finished in 31.69s (44.73s CPU
 +=============================================================================================+
 | Deployment Cost                        | Deployment Size |       |        |       |         |
 |----------------------------------------+-----------------+-------+--------+-------+---------|
-|                                1209360 |            5719 |       |        |       |         |
+|                                1213904 |            5740 |       |        |       |         |
 |----------------------------------------+-----------------+-------+--------+-------+---------|
 |                                        |                 |       |        |       |         |
 |----------------------------------------+-----------------+-------+--------+-------+---------|
@@ -100,7 +98,7 @@ Suite result: ok. 17 passed; 0 failed; 0 skipped; finished in 31.69s (44.73s CPU
 |----------------------------------+-----------------+-------+--------+--------+---------|
 | Function Name                    | Min             | Avg   | Median | Max    | # Calls |
 |----------------------------------+-----------------+-------+--------+--------+---------|
-| buyback                          |           23593 | 91585 |  91585 | 159577 |       2 |
+| buyback                          |           23593 | 91662 |  91662 | 159732 |       2 |
 |----------------------------------+-----------------+-------+--------+--------+---------|
 | setToken                         |           21749 | 39022 |  26639 |  84595 |       6 |
 ╰----------------------------------+-----------------+-------+--------+--------+---------╯
@@ -116,7 +114,7 @@ Suite result: ok. 17 passed; 0 failed; 0 skipped; finished in 31.69s (44.73s CPU
 |-------------------------------------+-----------------+-------+--------+-------+---------|
 | Function Name                       | Min             | Avg   | Median | Max   | # Calls |
 |-------------------------------------+-----------------+-------+--------+-------+---------|
-| DEAD                                |             193 |   193 |    193 |   193 |      83 |
+| DEAD                                |             193 |   193 |    193 |   193 |      67 |
 |-------------------------------------+-----------------+-------+--------+-------+---------|
 | devOf                               |             565 |   565 |    565 |   565 |     518 |
 |-------------------------------------+-----------------+-------+--------+-------+---------|
@@ -136,11 +134,11 @@ Suite result: ok. 17 passed; 0 failed; 0 skipped; finished in 31.69s (44.73s CPU
 |-----------------------------------+-----------------+-------+--------+-------+---------|
 | Function Name                     | Min             | Avg   | Median | Max   | # Calls |
 |-----------------------------------+-----------------+-------+--------+-------+---------|
-| balanceOf                         |            2496 |  2496 |   2496 |  2496 |     861 |
+| balanceOf                         |            2496 |  2496 |   2496 |  2496 |     845 |
 |-----------------------------------+-----------------+-------+--------+-------+---------|
 | mint                              |           44130 | 44207 |  44214 | 44214 |      13 |
 |-----------------------------------+-----------------+-------+--------+-------+---------|
-| transfer                          |           26503 | 48489 |  49287 | 49323 |     258 |
+| transfer                          |           26503 | 49019 |  49287 | 49323 |     258 |
 ╰-----------------------------------+-----------------+-------+--------+-------+---------╯
 
 ╭---------------------------------------+-----------------+--------+--------+--------+---------╮
@@ -162,4 +160,4 @@ Suite result: ok. 17 passed; 0 failed; 0 skipped; finished in 31.69s (44.73s CPU
 ╰---------------------------------------+-----------------+--------+--------+--------+---------╯
 
 
-Ran 2 test suites in 31.70s (31.75s CPU time): 29 tests passed, 0 failed, 0 skipped (29 total tests)
+Ran 2 test suites in 34.50s (34.53s CPU time): 29 tests passed, 0 failed, 0 skipped (29 total tests)
