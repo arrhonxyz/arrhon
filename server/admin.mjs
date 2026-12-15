@@ -53,10 +53,11 @@ export function createAdmin({ dataDir, env = process.env }) {
   const hash = env.ADMIN_HASH || "";
   const attempts = new Map();
 
-  function verifyPassword(pw) {
+  // async scrypt: a login attempt no longer blocks the event loop for ~50 ms (AUDIT 2 A-6)
+  async function verifyPassword(pw) {
     const [kind, saltHex, hashHex] = hash.split("$");
     if (kind !== "scrypt" || !saltHex || !hashHex || typeof pw !== "string" || pw.length > 200) return false;
-    const got = crypto.scryptSync(pw, Buffer.from(saltHex, "hex"), 32, { N: 16384, r: 8, p: 1 });
+    const got = await new Promise((ok, no) => crypto.scrypt(pw, Buffer.from(saltHex, "hex"), 32, { N: 16384, r: 8, p: 1 }, (e, k) => (e ? no(e) : ok(k))));
     const want = Buffer.from(hashHex, "hex");
     return got.length === want.length && crypto.timingSafeEqual(got, want);
   }
@@ -79,6 +80,8 @@ export function createAdmin({ dataDir, env = process.env }) {
   }
   function limited(ip) {
     const now = Date.now();
+    // keep the attempts map bounded: drop addresses whose window has passed once it grows
+    if (attempts.size > 5000) for (const [k, v] of attempts) if (!v.some((t) => now - t < LOGIN_WINDOW_MS)) attempts.delete(k);
     const list = (attempts.get(ip) || []).filter((t) => now - t < LOGIN_WINDOW_MS);
     attempts.set(ip, list);
     return list.length >= LOGIN_MAX;
@@ -90,11 +93,11 @@ export function createAdmin({ dataDir, env = process.env }) {
     read,
     configured: () => Boolean(hash),
     valid,
-    login(ip, password) {
+    async login(ip, password) {
       if (!hash) return { status: 503, body: { ok: false, error: "admin is not configured: run node scripts/admin-hash.mjs" } };
       if (limited(ip)) return { status: 429, body: { ok: false, error: "too many attempts, wait 15 minutes" } };
-      if (!verifyPassword(password)) {
-        attempts.get(ip).push(Date.now());
+      attempts.get(ip).push(Date.now()); // counted before the slow check, so parallel guesses share the limit
+      if (!(await verifyPassword(password))) {
         return { status: 401, body: { ok: false, error: "wrong password" } };
       }
       attempts.delete(ip);

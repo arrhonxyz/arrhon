@@ -19,7 +19,8 @@ const SKIP_FILES = /^(package-lock\.json|docs\/forge-test\.txt|docs\/gas\.txt)$/
 const PUBLIC_CONTEXT = /tx|hash|topic|slot|keccak|selector|bytes32|0x[0-9a-f]{64}\s*\/\/\s*public/i;
 
 const history = process.argv.includes("--history");
-const sh = (c) => execSync(c, { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
+// stderr ignored: in --history mode a deletion commit makes `git show rev:file` print "fatal: path ... does not exist"
+const sh = (c) => execSync(c, { encoding: "utf8", maxBuffer: 256 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] });
 const files = history
   ? [...new Set(sh("git log --all --pretty=format: --name-only").split("\n").filter(Boolean))]
   : [...new Set(sh("git ls-files --cached").split("\n").filter(Boolean))];

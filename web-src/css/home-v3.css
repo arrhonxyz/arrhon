@@ -64,6 +64,9 @@ html, body { overflow-x: clip; }
 .v3-hero .actions { display: flex; align-items: center; gap: 26px; margin-top: 32px; flex-wrap: wrap; }
 .v3-hero .ca-line { margin-top: 26px; font: 400 11.5px/1.4 var(--mono); letter-spacing: .08em; color: #8f8c86; }
 .v3-hero .ca-line span { color: #ece9e4; margin-right: 6px; }
+.v3-hero .ca-line b { font-weight: 400; color: #ece9e4; word-break: break-all; }
+.v3-hero .ca-copy { margin: 0 10px; padding: 4px 8px; min-height: 28px; border: 1px solid rgba(236, 233, 228, .5); background: none; color: #ece9e4; font: inherit; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+.v3-hero .ca-copy:hover { background: #ece9e4; color: #0d0d0d; }
 .v3-hero .live-chip { margin-top: 10px; display: inline-flex; align-items: center; gap: 8px; font: 400 11.5px/1.4 var(--mono); letter-spacing: .06em; color: #8f8c86; }
 .v3-hero .live-chip b { color: #ece9e4; font-weight: 400; }
 .live-chip .pulse { width: 6px; height: 6px; border-radius: 50%; background: #9be37a; box-shadow: 0 0 0 0 rgba(155, 227, 122, .6); animation: pulse 2s infinite; }

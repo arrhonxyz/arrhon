@@ -5,8 +5,18 @@ import fs from "node:fs";
 import path from "node:path";
 import { CONFIG, ROOT } from "./server/env.mjs";
 import { startProxy } from "./server/proxy.mjs";
-import { startAnvil, stopAnvil, deploy, forkState, pickDemoCoins } from "./server/fork.mjs";
+import { startAnvil, stopAnvil, deploy, forkState, pickDemoCoins, STALE_FORK } from "./server/fork.mjs";
 import { listBonds, getBond, postBond, moveBag, checkBond, releaseBond, UserError } from "./server/bonds.mjs";
+
+// GET /api/bonds costs ~5 fork calls per bond: share one in-flight read and reuse it for 2 s (AUDIT 2 A-5)
+const bondsCache = { at: 0, p: null };
+function cachedBonds() {
+  if (bondsCache.p && Date.now() - bondsCache.at < 2000) return bondsCache.p;
+  bondsCache.at = Date.now();
+  const p = listBonds().catch((e) => { if (bondsCache.p === p) bondsCache.p = null; throw e; });
+  bondsCache.p = p;
+  return p;
+}
 import { computeResearch, readResearch, writeResearch } from "./server/research.mjs";
 import { createAdmin } from "./server/admin.mjs";
 import { live, fork } from "./server/chain.mjs";
@@ -65,6 +75,40 @@ async function getDemoCoins() {
     .catch((e) => { log("demo coins failed: " + (e.message || e)); return []; })
     .then((list) => { demoCoins = { at: Date.now(), list, ttl: list.length ? 10 * 60_000 : 60_000, inflight: null }; return list; });
   return demoCoins.inflight;
+}
+
+// The public Robinhood Chain RPC is not an archive node: a few minutes after the fork block it stops serving that
+// block's state, and anvil can no longer read any slot it has not cached yet (every write then fails with
+// "historical state ... is not available"). On that error the fork is re-created at the latest block: the contracts
+// are redeployed and the board re-seeded. Fork bonds do not survive this; it is a demo fork. (AUDIT 2 F5)
+const STALE = STALE_FORK;
+function isStaleFork(e) {
+  for (let x = e, i = 0; x && i < 4; x = x.cause, i++) {
+    if (STALE.test(String(x.message || "")) || STALE.test(JSON.stringify(x.detail || x.data || ""))) return true;
+  }
+  return false;
+}
+let refreshing = null;
+function refreshFork() {
+  if (refreshing || CONFIG.noFork || forkState.status !== "ready") return refreshing;
+  refreshing = (async () => {
+    forkState.status = "refreshing";
+    log("fork state aged out upstream: re-forking at the latest block");
+    await fork.call("anvil_reset", [{ forking: { jsonRpcUrl: CONFIG.proxyUrl } }]);
+    forkState.forkBlock = Number(await fork.call("eth_blockNumber"));
+    forkState.startedAt = new Date().toISOString();
+    forkState.seeded = [];
+    forkState.error = null;
+    demoCoins = { at: 0, list: [], ttl: 0, inflight: null };
+    bondsCache.p = null;
+    const d = await deploy();
+    forkState.status = "ready";
+    log(`re-forked at block ${forkState.forkBlock}, redeployed: bond ${d.bond}`);
+    await seedBonds();
+  })()
+    .catch((e) => { forkState.status = "error"; forkState.error = String(e.message || e); log("re-fork failed: " + forkState.error); })
+    .finally(() => { refreshing = null; });
+  return refreshing;
 }
 
 async function bootFork() {
@@ -216,8 +260,10 @@ async function api(req, res, url) {
   }
   if (m === "GET" && p === "/api/bonds") {
     forkReady();
-    return json(res, 200, await listBonds());
+    return json(res, 200, await cachedBonds());
   }
+  // any bond write drops the board cache once it has answered, so the next read sees it
+  if (m === "POST" && p.startsWith("/api/bonds")) res.on("finish", () => { bondsCache.p = null; });
   let mm;
   if (m === "GET" && (mm = /^\/api\/bonds\/(\d+)$/.exec(p))) {
     forkReady();
@@ -240,7 +286,7 @@ async function api(req, res, url) {
   if (m === "GET" && p === "/api/admin/session") return json(res, 200, { configured: admin.configured(), loggedIn: admin.valid(req.headers.cookie), config: admin.valid(req.headers.cookie) ? admin.read() : null });
   if (m === "POST" && p === "/api/admin/login") {
     const body = await readJson(req, 1024);
-    const r = admin.login(ipOf(req), body.password);
+    const r = await admin.login(ipOf(req), body.password);
     return json(res, r.status, r.body, r.setCookie ? { "set-cookie": r.setCookie } : {});
   }
   if (m === "POST" && p === "/api/admin/logout") {
@@ -301,6 +347,11 @@ const server = http.createServer(async (req, res) => {
     if (req.method !== "GET" && req.method !== "HEAD") return json(res, 405, { ok: false, error: "method not allowed" });
     return serveStatic(req, res, url.pathname);
   } catch (e) {
+    if (isStaleFork(e)) {
+      refreshFork();
+      if (!res.headersSent) json(res, 503, { ok: false, error: "the local fork had aged past what the public RPC still serves; it is re-forking at the latest block now (about 20 s). Try again shortly." });
+      return;
+    }
     const status = e.status || 500;
     if (status >= 500 && !(e instanceof UserError)) log(`error ${req.method} ${url.pathname}: ${e.stack || e}`);
     if (!res.headersSent) json(res, status, { ok: false, error: status >= 500 && !(e instanceof UserError) ? "internal error" : e.message, ...(e.detail ? { detail: e.detail } : {}) });

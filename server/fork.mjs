@@ -102,7 +102,12 @@ export const readCall = async (to, abi, functionName, args = [], from) => {
   return decodeFunctionResult({ abi, functionName, data: ret });
 };
 
+/** The public RPC no longer serves the fork block's state (not an archive node). serve.mjs re-forks on this. */
+export const STALE_FORK = /historical state|missing trie node|state (is )?not available|header not found/i;
+
 export function explainError(e) {
+  // a stale fork is not a contract revert: let it reach serve.mjs, which re-forks instead of reporting "Reverted(...)"
+  if (STALE_FORK.test(String(e?.message || "")) || STALE_FORK.test(String(e?.data?.message || ""))) throw e;
   const data = e?.data?.data || e?.data;
   if (typeof data === "string" && data.startsWith("0x") && data.length >= 10) {
     try {

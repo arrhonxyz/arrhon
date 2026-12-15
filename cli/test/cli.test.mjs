@@ -41,7 +41,7 @@ test("write commands refuse to run without --fork", async () => {
 });
 
 test("help text never offers a live-chain write", () => {
-  assert.match(HELP, /Nothing in this tool can send a transaction to Robinhood Chain/);
+  assert.match(HELP, /holds no keys and cannot sign/);
 });
 
 test("read-only rpc refuses send methods before any network call", async () => {
