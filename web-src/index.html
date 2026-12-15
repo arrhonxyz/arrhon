@@ -6,17 +6,15 @@
 </head>
 <body class="v3">
 <!--#nav-->
-<canvas class="morph" data-morph aria-hidden="true"></canvas>
+<canvas class="scene3d" data-scene aria-hidden="true"></canvas>
 <main id="main">
 
-  <!-- 0. HERO: the glitch head with depth of field -->
+  <!-- 0. HERO: the glitch head as a 3D point cloud (scene.js), text on the right -->
   <section class="v3-hero" id="protocol" aria-labelledby="hero-h">
-    <canvas class="glitch" data-glitch aria-hidden="true"></canvas>
-    <figure class="head" aria-hidden="true">
-      <img src="/art/head.webp" alt="" width="900" height="1199" fetchpriority="high" data-head>
-    </figure>
-    <svg class="spark spark-hero" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 0 L62.4 57.6 L120 60 L62.4 62.4 L60 120 L57.6 62.4 L0 60 L57.6 57.6 Z" fill="currentColor"/><path d="M0 60H120M60 0V120" stroke="currentColor" stroke-width=".4" opacity=".5"/></svg>
-    <div class="wrap">
+    <div class="wrap hero-grid">
+      <figure class="head" data-anchor="head" aria-hidden="true">
+        <img src="/art/head.webp" alt="" width="900" height="1199" fetchpriority="high" data-head>
+      </figure>
       <div class="copy">
         <h1 id="hero-h">Arrhon</h1>
         <p class="tagline"><em>Put it on the line, or don't launch.</em></p>
@@ -29,17 +27,13 @@
         <div class="live-chip"><span class="pulse" aria-hidden="true"></span>Robinhood Chain block <b class="num" data-live-block>reading</b></div>
       </div>
     </div>
-    <img class="ridge ridge-hero" src="/art/ridge-a.svg" alt="" width="1600" height="300" aria-hidden="true">
-    <svg class="tear" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40V16 L60 22 L104 10 L150 20 L196 8 L252 19 L300 12 L348 21 L396 7 L452 19 L500 11 L548 22 L604 9 L650 18 L700 12 L746 23 L800 10 L852 19 L900 13 L946 24 L1000 9 L1052 18 L1100 12 L1150 22 L1204 8 L1256 19 L1300 13 L1352 21 L1400 10 L1440 17 V40 Z"/></svg>
   </section>
 
-  <!-- 1. THE PROBLEM: the head becomes the sphere -->
+  <!-- 1. THE PROBLEM: slides up over the hero; the head's points land as the sphere -->
   <section class="v3-problem" aria-labelledby="problem-h">
-    <svg class="spark spark-a" viewBox="0 0 80 80" aria-hidden="true"><path d="M40 0 L41.6 38.4 L80 40 L41.6 41.6 L40 80 L38.4 41.6 L0 40 L38.4 38.4 Z" fill="currentColor"/></svg>
-    <svg class="spark spark-b" viewBox="0 0 80 80" aria-hidden="true"><path d="M40 0 L41.6 38.4 L80 40 L41.6 41.6 L40 80 L38.4 41.6 L0 40 L38.4 38.4 Z" fill="currentColor"/></svg>
     <div class="wrap">
       <div class="moons moons-v" aria-hidden="true"><i class="m1"></i><i class="m2"></i><i class="m3"></i><i class="m4"></i><i class="m5"></i></div>
-      <figure class="sphere" aria-hidden="true">
+      <figure class="sphere" data-anchor="sphere" aria-hidden="true">
         <video data-sphere muted loop playsinline preload="none" poster="/art/sphere-poster.webp" width="520" height="578">
           <source src="/art/sphere.mp4" type="video/mp4">
         </video>
@@ -56,11 +50,10 @@
         <div class="moons moons-h" aria-hidden="true"><span class="rule"></span><i class="m1"></i><i class="m2"></i><i class="m3"></i><i class="m4"></i><i class="m5"></i><span class="rule"></span></div>
       </div>
     </div>
-    <img class="ridge ridge-problem" src="/art/ridge-b.svg" alt="" width="1600" height="300" aria-hidden="true">
   </section>
 
-  <!-- 2. FOUR STEPS + live board -->
-  <section class="v3-steps" id="how" aria-labelledby="steps-h">
+  <!-- 2. FOUR STEPS + live board; the liquid sphere arrives in the centre slot -->
+  <section class="v3-steps" id="how" data-anchor="steps" aria-labelledby="steps-h">
     <div class="wrap">
       <div class="title">
         <span class="rule" aria-hidden="true"></span>
@@ -72,7 +65,7 @@
       <div class="grid">
         <article class="step s1"><h3>01 / Post</h3><p>The dev locks ETH as a bond on their own bag: which coin, how many tokens they promise to keep, and until what date.</p></article>
         <article class="step s2"><h3>02 / Tripwire</h3><p>Before that date anyone can press slash. The contract reads the dev wallet. Fewer tokens than promised and the bond is forfeit. No admin, no oracle, no vote.</p></article>
-        <figure class="crystal" aria-hidden="true">
+        <figure class="crystal" data-anchor="core" aria-hidden="true">
           <svg viewBox="0 0 220 300">
             <defs>
               <linearGradient id="cf1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b5b5f"/><stop offset=".5" stop-color="#1b1b1e"/><stop offset="1" stop-color="#0a0a0b"/></linearGradient>
@@ -145,7 +138,6 @@
         </div>
       </aside>
     </div>
-    <img class="ridge ridge-foot" src="/art/ridge-c.svg" alt="" width="1600" height="300" aria-hidden="true">
   </section>
 </main>
 

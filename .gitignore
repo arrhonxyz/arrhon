@@ -41,3 +41,6 @@ run-build.cmd
 run-build.log
 shots/vs-nulith/
 docs/lighthouse/*.json
+
+# production admin password (deploy)
+ADMIN-PASSWORD*.txt
